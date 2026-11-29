@@ -210,7 +210,20 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Materi Pokok</label>
-                <input type="text" id="in-materi" list="list-materi-saran" required oninput="onMateriOrBentukChange()" placeholder="Ketik atau pilih materi..." class="w-full text-sm border rounded-lg px-3 py-1.5">
+                <div class="flex gap-1.5">
+                  <input type="text" id="in-materi" list="list-materi-saran" required
+                    oninput="onMateriOrBentukChange()"
+                    onchange="onMateriOrBentukChange()"
+                    onblur="onMateriOrBentukChange()"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); forceRefreshMateri();}"
+                    placeholder="Ketik atau pilih materi..."
+                    class="w-full text-sm border rounded-lg px-3 py-1.5">
+                  <button type="button" onclick="forceRefreshMateri()"
+                    class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg shrink-0"
+                    title="Perbarui draf soal sesuai materi">
+                    ↻
+                  </button>
+                </div>
                 <datalist id="list-materi-saran">
                   <option value="Strategi Algoritmik"></option>
                   <option value="Struktur Data"></option>
@@ -739,6 +752,7 @@
     };
 
     let variantCursor = 0;
+    let lastGeneratedKey = "";
     let paketList = JSON.parse(localStorage.getItem('bs_v2_paket')) || defaultPaketList;
     let activeKode = localStorage.getItem('bs_v2_active') || paketList[0].kode_paket;
     let bankSoal = JSON.parse(localStorage.getItem('bs_v2_soal')) || defaultSoal;
@@ -757,7 +771,7 @@
       if (!document.getElementById('in-materi').value.trim()) {
         document.getElementById('in-materi').value = "Strategi Algoritmik";
       }
-      generateAutoDraft(false);
+      forceRefreshMateri();
       renderAll();
       if (gasUrl) {
         await syncFromSpreadsheet({ silent: true });
@@ -837,8 +851,9 @@
       if (incrementVariant) variantCursor++;
       const materi = document.getElementById('in-materi').value.trim() || "Strategi Algoritmik";
       const bentuk = document.getElementById('in-bentuk').value;
-      const { cp, pack } = getTemplateForMateri(materi, variantCursor);
+      lastGeneratedKey = `${materi.toLowerCase()}__${bentuk}`;
 
+      const { cp, pack } = getTemplateForMateri(materi, variantCursor);
       document.getElementById('in-cp').value = cp;
 
       if (bentuk === 'PG') {
@@ -886,6 +901,16 @@
     }
 
     function onMateriOrBentukChange() {
+      const currentMateri = (document.getElementById('in-materi').value || "").trim();
+      const currentBentuk = document.getElementById('in-bentuk').value;
+      const key = `${currentMateri.toLowerCase()}__${currentBentuk}`;
+      if (key !== lastGeneratedKey) {
+        generateAutoDraft(false);
+      }
+    }
+
+    function forceRefreshMateri() {
+      lastGeneratedKey = "";
       generateAutoDraft(false);
     }
 
