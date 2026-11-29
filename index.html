@@ -206,8 +206,8 @@
           <div id="box-gemini-import" class="hidden mb-5 bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-xs font-bold text-indigo-950 uppercase tracking-wide">Tempel Hasil Chat Gemini (Bisa Banyak Butir Sekaligus)</h3>
-                <p class="text-[11px] text-indigo-800">Salin balasan dari web Gemini lalu klik <strong>Proses & Masukkan ke Paket</strong>. Jika ada butir yang kurang lengkap, tetap bisa diperiksa di daftar soal.</p>
+                <h3 class="text-xs font-bold text-indigo-950 uppercase tracking-wide">Tempel Hasil Chat Gemini (Level Otomatis)</h3>
+                <p class="text-[11px] text-indigo-800">Cukup sertakan Materi, CP/TP, Indikator, Soal, dan Jawaban. Level kognitif akan dihitung otomatis.</p>
               </div>
               <button type="button" onclick="copyGeminiPromptTemplate()" class="text-[11px] bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-semibold px-2.5 py-1 rounded-md transition">
                 📋 Salin Template Prompt
@@ -215,18 +215,17 @@
             </div>
 
             <textarea id="gemini-raw-input" rows="7" placeholder="Tempel teks hasil chat Gemini di sini... Contoh:
-CP/TP: Peserta didik mampu menerapkan strategi algoritmik...
 Materi Pokok: Strategi Algoritmik
-Level Kognitif: L3
+CP/TP: Peserta didik mampu menerapkan strategi algoritmik...
+Indikator Soal: Disajikan kasus..., peserta didik dapat menentukan pilihan optimal...
 Bentuk Soal: PG
-Indikator Soal: Disajikan kasus..., peserta didik dapat...
-Pertanyaan: ...
+Soal: Panitia kegiatan memiliki tiga sesi rapat...
 A. ...
 B. ...
 C. ...
 D. ...
 E. ...
-Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="gemini-import-status" class="text-xs text-indigo-900 font-medium"></span>
@@ -244,20 +243,18 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
           <form id="form-soal" onsubmit="addSoal(event)" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Elemen / Materi Pokok</label>
-                <input type="text" id="in-materi" required placeholder="Contoh: Strategi Algoritmik" class="w-full text-sm border rounded-lg px-3 py-1.5">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Materi Pokok</label>
+                <input type="text" id="in-materi" required oninput="refreshAutoLevelPreview()" placeholder="Contoh: Strategi Algoritmik" class="w-full text-sm border rounded-lg px-3 py-1.5">
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif</label>
-                <select id="in-level" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white">
-                  <option value="L1 (C1-C2 / LOTS)">L1 (C1-C2 / LOTS)</option>
-                  <option value="L2 (C3 / MOTS)" selected>L2 (C3 / MOTS)</option>
-                  <option value="L3 (C4-C6 / HOTS)">L3 (C4-C6 / HOTS)</option>
-                </select>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif (Otomatis)</label>
+                <div id="in-level-auto" class="w-full text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-3 py-1.5">
+                  L2 (C3 / MOTS)
+                </div>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Bentuk Soal</label>
-                <select id="in-bentuk" onchange="toggleOpsiField()" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
+                <select id="in-bentuk" onchange="toggleOpsiField(); refreshAutoLevelPreview();" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
                   <option value="Benar-Salah">1. Benar - Salah</option>
                   <option value="PG" selected>2. Pilihan Ganda (5 Opsi)</option>
                   <option value="PG Kompleks">3. Pilihan Ganda Kompleks (5 Opsi, 2 Benar)</option>
@@ -269,23 +266,23 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Capaian / Tujuan Pembelajaran (CP/TP)</label>
-                <textarea id="in-cp" rows="2" required placeholder="Peserta didik mampu..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
+                <label class="block text-xs font-medium text-slate-600 mb-1">CP/TP</label>
+                <textarea id="in-cp" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Peserta didik mampu..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Indikator Soal</label>
-                <textarea id="in-indikator" rows="2" required placeholder="Disajikan kasus..., peserta didik dapat..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
+                <textarea id="in-indikator" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Disajikan kasus..., peserta didik dapat..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Pertanyaan / Stimulus Butir Soal</label>
-              <textarea id="in-pertanyaan" rows="3" required placeholder="Tuliskan pernyataan, stimulus, atau pertanyaan soal..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Soal / Pertanyaan / Stimulus</label>
+              <textarea id="in-pertanyaan" rows="3" required oninput="refreshAutoLevelPreview()" placeholder="Tuliskan soal, kasus/stimulus, atau pertanyaan..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
             </div>
 
             <!-- FIELD 1: BENAR - SALAH -->
             <div id="box-benar-salah" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center gap-4">
-              <label class="text-xs font-bold text-slate-700">Kunci Jawaban Benar - Salah:</label>
+              <label class="text-xs font-bold text-slate-700">Jawaban Benar - Salah:</label>
               <select id="in-kunci-bs" class="text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold">
                 <option value="BENAR">BENAR</option>
                 <option value="SALAH">SALAH</option>
@@ -303,7 +300,7 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
               </div>
 
               <div id="sub-kunci-pg" class="flex items-center gap-2 pt-1 border-t border-slate-200">
-                <label class="text-xs font-bold text-slate-700">Kunci Jawaban PG (1 Jawaban):</label>
+                <label class="text-xs font-bold text-slate-700">Jawaban PG (1 Jawaban):</label>
                 <select id="in-kunci-pg" class="text-sm border rounded px-3 py-1 bg-white font-semibold">
                   <option value="A">A</option>
                   <option value="B">B</option>
@@ -314,7 +311,7 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
               </div>
 
               <div id="sub-kunci-pgk" class="hidden pt-1 border-t border-slate-200">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Tepat 2 Kunci Jawaban Benar (PG Kompleks):</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Tepat 2 Jawaban Benar (PG Kompleks):</label>
                 <div class="flex flex-wrap gap-4 text-sm">
                   <label class="flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded border">
                     <input type="checkbox" name="pgk-kunci" value="A" onchange="limitPgkCheckboxes(this)"> Opsi A
@@ -337,7 +334,7 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
 
             <!-- FIELD 4: MENJODOHKAN -->
             <div id="box-menjodohkan" class="hidden space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div class="text-xs font-bold text-slate-700 mb-1">Pasangan Premis (Kiri) dan Respon / Jawaban (Kanan):</div>
+              <div class="text-xs font-bold text-slate-700 mb-1">Pasangan Premis (Kiri) dan Jawaban / Respon (Kanan):</div>
               <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-500 px-1">
                 <span>Premis / Pernyataan (1, 2, 3, 4)</span>
                 <span>Pasangan Jawaban Benar (A, B, C, D)</span>
@@ -356,7 +353,7 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
 
             <!-- FIELD 5: ESAI (JAWABAN SINGKAT) -->
             <div id="box-esai-singkat" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban Singkat</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jawaban Singkat</label>
               <input type="text" id="in-kunci-esai" placeholder="Contoh: LIFO / Stack" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white">
             </div>
 
@@ -383,9 +380,9 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
               <tr>
                 <th class="px-4 py-2.5 w-12">No</th>
                 <th class="px-4 py-2.5">Materi & Indikator</th>
-                <th class="px-4 py-2.5 w-32">Level</th>
+                <th class="px-4 py-2.5 w-36">Level (Otomatis)</th>
                 <th class="px-4 py-2.5 w-40">Bentuk Soal</th>
-                <th class="px-4 py-2.5 w-36">Kunci</th>
+                <th class="px-4 py-2.5 w-36">Jawaban</th>
                 <th class="px-4 py-2.5 w-20 text-center">Aksi</th>
               </tr>
             </thead>
@@ -492,22 +489,18 @@ Kunci Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzRn-_Us0dNSSrEmysGGsMdaobYfZZMX1ws90yMfkVN9m2cLN8muBWilmgahG6jlwzK/exec";
 
-    const GEMINI_PROMPT_TEMPLATE = `Buatkan 3 butir soal asesmen dengan format berikut agar mudah saya salin ke aplikasi bank soal:
-
-CP/TP: Peserta didik mampu menerapkan strategi algoritmik dalam menyelesaikan persoalan komputasi.
+    const GEMINI_PROMPT_TEMPLATE = `Buatkan 3 butir soal asesmen. Untuk setiap butir soal, cukup tulis bagian berikut:
 Materi Pokok: Strategi Algoritmik
-Level Kognitif: L3 (C4-C6 / HOTS)
-Bentuk Soal: PG
+CP/TP: Peserta didik mampu menerapkan strategi algoritmik dalam menyelesaikan persoalan komputasi.
 Indikator Soal: Disajikan kasus penjadwalan kegiatan, peserta didik dapat menentukan pilihan optimal menggunakan prinsip Greedy.
-Pertanyaan: Panitia kegiatan memiliki tiga sesi rapat dengan rentang waktu berbeda. Pilihan strategi yang paling tepat untuk memaksimalkan jumlah rapat adalah...
-Opsi A: Memilih sesi terpanjang
-Opsi B: Memilih sesi yang mulai paling akhir
-Opsi C: Memilih sesi yang selesai paling awal
-Opsi D: Memilih sesi secara acak
-Opsi E: Menggabungkan semua sesi
-Kunci Jawaban: C
-
-Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Level Kognitif, Bentuk Soal, Indikator Soal, Pertanyaan, Opsi A-E, Kunci Jawaban).`;
+Bentuk Soal: PG
+Soal: Panitia kegiatan memiliki tiga sesi rapat dengan rentang waktu berbeda. Pilihan strategi yang paling tepat untuk memaksimalkan jumlah rapat adalah...
+A. Memilih sesi terpanjang
+B. Memilih sesi yang mulai paling akhir
+C. Memilih sesi yang selesai paling awal
+D. Memilih sesi secara acak
+E. Menggabungkan semua sesi
+Jawaban: C`;
 
     const defaultPaketList = [
       {
@@ -613,11 +606,71 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       populatePaketDropdown();
       loadActivePaketToInputs();
       toggleOpsiField();
+      refreshAutoLevelPreview();
       renderAll();
       if (gasUrl) {
         await syncFromSpreadsheet({ silent: true });
       }
     };
+
+    // Deteksi Level Kognitif Otomatis (L1 / L2 / L3)
+    function detectLevelOtomatis({ indikator = "", pertanyaan = "", cp = "", bentuk = "" }) {
+      const targetText = `${indikator} ${pertanyaan}`.toLowerCase();
+      const cpText = (cp || "").toLowerCase();
+
+      const l3Keywords = [
+        "menganalisis", "analisis", "mengevaluasi", "evaluasi", "membandingkan",
+        "menyimpulkan", "kesimpulan", "merancang", "mendesain", "memecahkan",
+        "menilai", "membuktikan", "mengkritisi", "mengaitkan", "menguraikan",
+        "menyeleksi", "menentukan pilihan optimal", "kombinasi terbaik", "dampak",
+        "menelaah", "menggabungkan", "menyusun strategi"
+      ];
+
+      const l1Keywords = [
+        "menyebutkan", "menuliskan", "mengidentifikasi", "mengingat", "mengetahui",
+        "menjelaskan pengertian", "mendefinisikan", "mengenali", "mencatat",
+        "menamai", "mengulang", "menentukan kebenaran pernyataan", "istilah"
+      ];
+
+      let scoreL3 = 0;
+      let scoreL1 = 0;
+
+      l3Keywords.forEach((kw) => {
+        if (targetText.includes(kw)) scoreL3 += 2;
+      });
+
+      l1Keywords.forEach((kw) => {
+        if (targetText.includes(kw)) scoreL1 += 2;
+      });
+
+      if (bentuk === "PG Kompleks") scoreL3 += 1;
+      if (targetText.includes("kasus") || targetText.includes("studi kasus") || targetText.includes("skenario")) {
+        scoreL3 += 1;
+      }
+      if ((pertanyaan || "").length > 220) scoreL3 += 1;
+
+      if (scoreL3 >= 2 && scoreL3 > scoreL1) {
+        return "L3 (C4-C6 / HOTS)";
+      }
+      if (scoreL1 >= 2 && scoreL1 > scoreL3 && bentuk !== "PG Kompleks") {
+        return "L1 (C1-C2 / LOTS)";
+      }
+      if (cpText.includes("mengevaluasi") || cpText.includes("merancang") || cpText.includes("menganalisis")) {
+        return scoreL1 > 0 ? "L2 (C3 / MOTS)" : "L3 (C4-C6 / HOTS)";
+      }
+      return "L2 (C3 / MOTS)";
+    }
+
+    function refreshAutoLevelPreview() {
+      const level = detectLevelOtomatis({
+        indikator: document.getElementById('in-indikator').value,
+        pertanyaan: document.getElementById('in-pertanyaan').value,
+        cp: document.getElementById('in-cp').value,
+        bentuk: document.getElementById('in-bentuk').value
+      });
+      const el = document.getElementById('in-level-auto');
+      if (el) el.textContent = level;
+    }
 
     function toggleGeminiImportBox() {
       document.getElementById('box-gemini-import').classList.toggle('hidden');
@@ -625,22 +678,11 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
 
     function copyGeminiPromptTemplate() {
       navigator.clipboard?.writeText(GEMINI_PROMPT_TEMPLATE).then(() => {
-        document.getElementById('gemini-import-status').textContent = "Template prompt disalin ke clipboard. Tempel di Gemini web lalu salin hasilnya ke kotak di atas.";
+        document.getElementById('gemini-import-status').textContent = "Template prompt disalin. Tempel di chat Gemini lalu salin hasilnya ke kotak di atas.";
       }).catch(() => {
         document.getElementById('gemini-raw-input').value = GEMINI_PROMPT_TEMPLATE;
         document.getElementById('gemini-import-status').textContent = "Template prompt dimuat ke kotak teks.";
       });
-    }
-
-    function normalizeLevelValue(raw) {
-      const val = (raw || "").toLowerCase();
-      if (val.includes("l3") || val.includes("c4") || val.includes("c5") || val.includes("c6") || val.includes("hots")) {
-        return "L3 (C4-C6 / HOTS)";
-      }
-      if (val.includes("l1") || val.includes("c1") || val.includes("c2") || val.includes("lots")) {
-        return "L1 (C1-C2 / LOTS)";
-      }
-      return "L2 (C3 / MOTS)";
     }
 
     function normalizeBentukValue(raw) {
@@ -656,7 +698,6 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       const clean = rawText.replace(/\r\n/g, "\n").replace(/\*\*/g, "").trim();
       if (!clean) return [];
 
-      // Pisahkan per butir jika diawali "CP/TP:" atau "Soal 1" / "1. CP/TP:"
       const lines = clean.split("\n");
       const blocks = [];
       let currentLines = [];
@@ -664,10 +705,10 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         const isNewQuestionStart =
-          /^(?:\d+[\.\)]\s*)?(?:CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(line) ||
+          /^(?:\d+[\.\)]\s*)?(?:Materi\s*Pokok|Materi|CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(line) ||
           /^(?:Soal|Butir\s*Soal)\s*\d+\s*:?$/i.test(line);
 
-        if (isNewQuestionStart && currentLines.length > 0 && currentLines.some(l => /pertanyaan|stimulus|indikator|kunci/i.test(l))) {
+        if (isNewQuestionStart && currentLines.length > 0 && currentLines.some(l => /soal|pertanyaan|indikator|jawaban|kunci/i.test(l))) {
           blocks.push(currentLines.join("\n"));
           currentLines = [lines[i]];
         } else {
@@ -698,7 +739,6 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
         const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
         let cp = "";
         let materi = "";
-        let levelRaw = "";
         let bentukRaw = "";
         let indikator = "";
         let pertanyaan = "";
@@ -717,19 +757,16 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
           } else if (/^(?:Elemen\s*\/\s*Materi\s*Pokok|Materi\s*Pokok|Materi)\s*:/i.test(cleanLine)) {
             currentField = "materi";
             materi = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Level\s*Kognitif|Level)\s*:/i.test(cleanLine)) {
-            currentField = "level";
-            levelRaw = cleanLine.replace(/^[^:]+:\s*/, "").trim();
           } else if (/^(?:Bentuk\s*Soal|Bentuk)\s*:/i.test(cleanLine)) {
             currentField = "bentuk";
             bentukRaw = cleanLine.replace(/^[^:]+:\s*/, "").trim();
           } else if (/^(?:Indikator\s*Soal|Indikator)\s*:/i.test(cleanLine)) {
             currentField = "indikator";
             indikator = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Pertanyaan\s*\/\s*Stimulus\s*Butir\s*Soal|Pertanyaan|Stimulus|Butir\s*Soal)\s*:/i.test(cleanLine)) {
+          } else if (/^(?:Soal|Pertanyaan\s*\/\s*Stimulus\s*Butir\s*Soal|Pertanyaan|Stimulus|Butir\s*Soal)\s*:/i.test(cleanLine)) {
             currentField = "pertanyaan";
             pertanyaan = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Kunci\s*Jawaban|Kunci)\s*:/i.test(cleanLine)) {
+          } else if (/^(?:Jawaban|Kunci\s*Jawaban|Kunci)\s*:/i.test(cleanLine)) {
             currentField = "kunci";
             kunci = cleanLine.replace(/^[^:]+:\s*/, "").trim();
           } else if (/^(?:Opsi\s*A|A)[\.\):]\s*/i.test(cleanLine)) {
@@ -753,7 +790,6 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
               pairs.push({ premis: parts[0].trim(), respon: parts[1].trim() });
             }
           } else {
-            // Lanjutan baris untuk field aktif
             if (currentField === "cp") cp += " " + cleanLine;
             else if (currentField === "materi") materi += " " + cleanLine;
             else if (currentField === "indikator") indikator += " " + cleanLine;
@@ -765,7 +801,12 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
         if (!pertanyaan && !indikator) return;
 
         const bentuk = normalizeBentukValue(bentukRaw);
-        const level = normalizeLevelValue(levelRaw);
+        const level = detectLevelOtomatis({
+          indikator,
+          pertanyaan,
+          cp,
+          bentuk
+        });
 
         let finalOpsiA = opsiA;
         let finalKunci = kunci || (bentuk === "Benar-Salah" ? "BENAR" : bentuk === "PG" ? "A" : "A, B");
@@ -801,13 +842,13 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       });
 
       if (importedCount === 0) {
-        statusEl.textContent = "Tidak ada butir soal yang terbaca. Pastikan ada label seperti Indikator Soal:, Pertanyaan:, atau Kunci Jawaban:.";
+        statusEl.textContent = "Tidak ada butir soal yang terbaca. Pastikan ada bagian Materi/CP/Indikator/Soal/Jawaban.";
         return;
       }
 
       localStorage.setItem('bs_v2_soal', JSON.stringify(bankSoal));
       renderAll();
-      statusEl.textContent = `Berhasil mengimpor ${importedCount} butir soal ke paket ${p.kode_paket}.`;
+      statusEl.textContent = `Berhasil mengimpor ${importedCount} butir soal (level otomatis) ke paket ${p.kode_paket}.`;
     }
 
     function getActivePaket() {
@@ -1018,6 +1059,10 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       e.preventDefault();
       const p = getActivePaket();
       const bentuk = document.getElementById('in-bentuk').value;
+      const cpVal = document.getElementById('in-cp').value.trim();
+      const materiVal = document.getElementById('in-materi').value.trim();
+      const indikatorVal = document.getElementById('in-indikator').value.trim();
+      const pertanyaanVal = document.getElementById('in-pertanyaan').value.trim();
       const uniqueId = `${p.kode_paket}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
       let opsiA = "", opsiB = "", opsiC = "", opsiD = "", opsiE = "", kunci = "";
@@ -1034,7 +1079,7 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       } else if (bentuk === 'PG Kompleks') {
         const checked = Array.from(document.querySelectorAll('input[name="pgk-kunci"]:checked')).map(c => c.value);
         if (checked.length !== 2) {
-          alert("Harap pilih tepat 2 kunci jawaban benar untuk Pilihan Ganda Kompleks.");
+          alert("Harap pilih tepat 2 jawaban benar untuk Pilihan Ganda Kompleks.");
           return;
         }
         opsiA = document.getElementById('in-opsi-a').value.trim();
@@ -1064,20 +1109,27 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       } else if (bentuk === 'Esai Singkat') {
         kunci = document.getElementById('in-kunci-esai').value.trim();
         if (!kunci) {
-          alert("Isi kunci jawaban singkat terlebih dahulu.");
+          alert("Isi jawaban singkat terlebih dahulu.");
           return;
         }
       }
 
+      const levelOtomatis = detectLevelOtomatis({
+        indikator: indikatorVal,
+        pertanyaan: pertanyaanVal,
+        cp: cpVal,
+        bentuk
+      });
+
       const item = {
         id: uniqueId,
         kode_paket: p.kode_paket,
-        cp: document.getElementById('in-cp').value.trim(),
-        materi: document.getElementById('in-materi').value.trim(),
-        indikator: document.getElementById('in-indikator').value.trim(),
-        level: document.getElementById('in-level').value,
-        bentuk: bentuk,
-        pertanyaan: document.getElementById('in-pertanyaan').value.trim(),
+        cp: cpVal,
+        materi: materiVal,
+        indikator: indikatorVal,
+        level: levelOtomatis,
+        bentuk,
+        pertanyaan: pertanyaanVal,
         opsiA, opsiB, opsiC, opsiD, opsiE, kunci
       };
 
@@ -1087,6 +1139,7 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
       document.getElementById('form-soal').reset();
       document.getElementById('in-bentuk').value = bentuk;
       toggleOpsiField();
+      refreshAutoLevelPreview();
       renderAll();
     }
 
@@ -1229,7 +1282,7 @@ Gunakan label yang sama persis untuk setiap butir soal (CP/TP, Materi Pokok, Lev
             <div class="font-semibold text-slate-800">${s.materi}</div>
             <div class="text-xs text-slate-500 line-clamp-1">${s.indikator}</div>
           </td>
-          <td class="px-4 py-2.5 text-xs">${s.level}</td>
+          <td class="px-4 py-2.5 text-xs font-medium text-indigo-800">${s.level}</td>
           <td class="px-4 py-2.5 text-xs font-semibold text-slate-700">${s.bentuk}</td>
           <td class="px-4 py-2.5 text-xs font-bold text-emerald-700">${s.kunci}</td>
           <td class="px-4 py-2.5 text-center">
