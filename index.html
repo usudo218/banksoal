@@ -197,14 +197,46 @@
             <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
               Tambah Butir Soal — <span id="label-form-paket" class="text-emerald-700 font-mono">INF-XI-AGUS</span>
             </h2>
-            <button type="button" id="btn-variasi" onclick="requestGeminiDraft(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5">
-              <span>✨</span> Buat Variasi Baru (Gemini AI)
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleGeminiImportBox()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                📋 Tempel dari Chat Gemini (Tanpa API)
+              </button>
+              <button type="button" id="btn-variasi" onclick="requestGeminiDraft(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                <span>⚡</span> Buat Variasi Baru (API)
+              </button>
+            </div>
+          </div>
+
+          <!-- KOTAK CADANGAN IMPOR TEKS DARI CHAT GEMINI (TANPA API) -->
+          <div id="box-gemini-import" class="hidden mb-5 bg-amber-50/80 border border-amber-300 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-amber-950 uppercase tracking-wide">Jalur Cadangan Tanpa API: Tempel Hasil Chat Gemini</h3>
+                <p class="text-[11px] text-amber-900">Bila kuota API gratis penuh/error, minta soal di web Gemini lalu tempel hasilnya di sini.</p>
+              </div>
+              <button type="button" onclick="copyGeminiPromptTemplate()" class="text-[11px] bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 font-semibold px-2.5 py-1 rounded-md transition">
+                Salin Prompt
+              </button>
+            </div>
+
+            <textarea id="gemini-raw-input" rows="6" placeholder="Tempel teks hasil chat Gemini di sini..." class="w-full text-xs font-mono bg-white border border-amber-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="gemini-import-status" class="text-xs text-amber-950 font-medium"></span>
+              <div class="flex gap-2">
+                <button type="button" onclick="document.getElementById('gemini-raw-input').value = ''; document.getElementById('gemini-import-status').textContent = '';" class="text-xs text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border bg-white">
+                  Bersihkan
+                </button>
+                <button type="button" onclick="importFromGeminiText()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow transition">
+                  Masukkan ke Paket
+                </button>
+              </div>
+            </div>
           </div>
 
           <div id="ai-status-bar" class="mb-3 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
-            <span>Masukkan <strong>Materi Pokok</strong>, <strong>Tipe Soal</strong>, dan <strong>Level Kognitif</strong> — Gemini AI otomatis menyusun isinya.</span>
-            <span id="ai-spinner" class="hidden font-semibold text-indigo-700 animate-pulse">⏳ Gemini AI menyusun soal...</span>
+            <span>Masukkan <strong>Materi Pokok</strong>, <strong>Tipe Soal</strong>, dan <strong>Level Kognitif</strong>.</span>
+            <span id="ai-spinner" class="hidden font-semibold text-indigo-700 animate-pulse">⏳ Memproses...</span>
           </div>
 
           <form id="form-soal" onsubmit="addSoal(event)" class="space-y-4">
@@ -220,8 +252,8 @@
                     class="w-full text-sm border rounded-lg px-3 py-1.5">
                   <button type="button" onclick="requestGeminiDraft(false)"
                     class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shrink-0"
-                    title="Proses materi dengan Gemini AI">
-                    ✨
+                    title="Proses materi dengan Gemini API">
+                    ⚡
                   </button>
                 </div>
               </div>
@@ -471,6 +503,20 @@
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzRn-_Us0dNSSrEmysGGsMdaobYfZZMX1ws90yMfkVN9m2cLN8muBWilmgahG6jlwzK/exec";
 
+    const GEMINI_PROMPT_TEMPLATE = `Buatkan 2 butir soal asesmen. Untuk setiap butir soal, tulis dengan format ini:
+Materi Pokok: Strategi Algoritmik
+CP/TP: Peserta didik mampu menerapkan strategi algoritmik dalam menyelesaikan persoalan komputasi.
+Level Kognitif: L3 (C4-C6 / HOTS)
+Bentuk Soal: PG
+Indikator Soal: Disajikan kasus penjadwalan kegiatan, peserta didik dapat menentukan pilihan optimal menggunakan prinsip Greedy.
+Soal: Panitia kegiatan memiliki tiga sesi rapat dengan rentang waktu berbeda. Pilihan strategi yang paling tepat untuk memaksimalkan jumlah rapat adalah...
+A. Memilih sesi terpanjang
+B. Memilih sesi yang mulai paling akhir
+C. Memilih sesi yang selesai paling awal
+D. Memilih sesi secara acak
+E. Menggabungkan semua sesi
+Kunci Jawaban: C`;
+
     const defaultPaketList = [
       {
         kode_paket: "INF-XI-AGUS",
@@ -585,6 +631,164 @@
       }
     };
 
+    function toggleGeminiImportBox() {
+      document.getElementById('box-gemini-import').classList.toggle('hidden');
+    }
+
+    function copyGeminiPromptTemplate() {
+      navigator.clipboard?.writeText(GEMINI_PROMPT_TEMPLATE).then(() => {
+        document.getElementById('gemini-import-status').textContent = "Prompt disalin. Tempel di chat Gemini lalu salin hasilnya ke kotak di atas.";
+      }).catch(() => {
+        document.getElementById('gemini-raw-input').value = GEMINI_PROMPT_TEMPLATE;
+        document.getElementById('gemini-import-status').textContent = "Prompt dimuat ke kotak teks.";
+      });
+    }
+
+    function normalizeLevelValue(raw) {
+      const val = (raw || "").toLowerCase();
+      if (val.includes("l3") || val.includes("c4") || val.includes("c5") || val.includes("c6") || val.includes("hots")) {
+        return "L3 (C4-C6 / HOTS)";
+      }
+      if (val.includes("l1") || val.includes("c1") || val.includes("c2") || val.includes("lots")) {
+        return "L1 (C1-C2 / LOTS)";
+      }
+      return "L2 (C3 / MOTS)";
+    }
+
+    function normalizeBentukValue(raw) {
+      const val = (raw || "").toLowerCase();
+      if (val.includes("benar") || val.includes("salah")) return "Benar-Salah";
+      if (val.includes("kompleks")) return "PG Kompleks";
+      if (val.includes("jodoh")) return "Menjodohkan";
+      if (val.includes("esai") || val.includes("singkat") || val.includes("isian")) return "Esai Singkat";
+      return "PG";
+    }
+
+    function parseGeminiBlocks(rawText) {
+      const clean = rawText.replace(/\r\n/g, "\n").replace(/\*\*/g, "").trim();
+      if (!clean) return [];
+      const lines = clean.split("\n");
+      const blocks = [];
+      let currentLines = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        const isNewQuestionStart =
+          /^(?:\d+[\.\)]\s*)?(?:Materi\s*Pokok|Materi|CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(line) ||
+          /^(?:Soal|Butir\s*Soal)\s*\d+\s*:?$/i.test(line);
+
+        if (isNewQuestionStart && currentLines.length > 0 && currentLines.some(l => /soal|pertanyaan|indikator|jawaban|kunci/i.test(l))) {
+          blocks.push(currentLines.join("\n"));
+          currentLines = [lines[i]];
+        } else {
+          currentLines.push(lines[i]);
+        }
+      }
+      if (currentLines.length > 0) blocks.push(currentLines.join("\n"));
+      return blocks.filter(b => b.trim().length > 0);
+    }
+
+    function importFromGeminiText() {
+      const rawText = document.getElementById('gemini-raw-input').value;
+      const statusEl = document.getElementById('gemini-import-status');
+      const blocks = parseGeminiBlocks(rawText);
+      if (blocks.length === 0) {
+        statusEl.textContent = "Tempelkan teks hasil chat Gemini terlebih dahulu.";
+        return;
+      }
+
+      const p = getActivePaket();
+      let importedCount = 0;
+
+      blocks.forEach((block) => {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        let cp = "", materi = "", levelRaw = "", bentukRaw = "", indikator = "", pertanyaan = "", kunci = "";
+        let opsiA = "", opsiB = "", opsiC = "", opsiD = "", opsiE = "";
+        const pairs = [];
+        let currentField = "";
+
+        lines.forEach((line) => {
+          const cleanLine = line.replace(/^\d+[\.\)]\s*/, "");
+          if (/^(?:CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(cleanLine)) {
+            currentField = "cp"; cp = cleanLine.replace(/^[^:]+:\s*/, "").trim();
+          } else if (/^(?:Elemen\s*\/\s*Materi\s*Pokok|Materi\s*Pokok|Materi)\s*:/i.test(cleanLine)) {
+            currentField = "materi"; materi = cleanLine.replace(/^[^:]+:\s*/, "").trim();
+          } else if (/^(?:Level\s*Kognitif|Level)\s*:/i.test(cleanLine)) {
+            currentField = "level"; levelRaw = cleanLine.replace(/^[^:]+:\s*/, "").trim();
+          } else if (/^(?:Bentuk\s*Soal|Bentuk)\s*:/i.test(cleanLine)) {
+            currentField = "bentuk"; bentukRaw = cleanLine.replace(/^[^:]+:\s*/, "").trim();
+          } else if (/^(?:Indikator\s*Soal|Indikator)\s*:/i.test(cleanLine)) {
+            currentField = "indikator"; indikator = cleanLine.replace(/^[^:]+:\s*/, "").trim();
+          } else if (/^(?:Soal|Pertanyaan\s*\/\s*Stimulus\s*Butir\s*Soal|Pertanyaan|Stimulus|Butir\s*Soal)\s*:/i.test(cleanLine)) {
+            currentField = "pertanyaan"; pertanyaan = cleanLine.replace(/^[^:]+:\s*/, "").trim();
+          } else if (/^(?:Jawaban|Kunci\s*Jawaban|Kunci)\s*:/i.test(cleanLine)) {
+            currentField = "kunci"; kunci = cleanLine.replace(/^[^:]+:\s*/, "").trim();
+          } else if (/^(?:Opsi\s*A|A)[\.\):]\s*/i.test(cleanLine)) {
+            currentField = "opsiA"; opsiA = cleanLine.replace(/^(?:Opsi\s*A|A)[\.\):]\s*/i, "").trim();
+          } else if (/^(?:Opsi\s*B|B)[\.\):]\s*/i.test(cleanLine)) {
+            currentField = "opsiB"; opsiB = cleanLine.replace(/^(?:Opsi\s*B|B)[\.\):]\s*/i, "").trim();
+          } else if (/^(?:Opsi\s*C|C)[\.\):]\s*/i.test(cleanLine)) {
+            currentField = "opsiC"; opsiC = cleanLine.replace(/^(?:Opsi\s*C|C)[\.\):]\s*/i, "").trim();
+          } else if (/^(?:Opsi\s*D|D)[\.\):]\s*/i.test(cleanLine)) {
+            currentField = "opsiD"; opsiD = cleanLine.replace(/^(?:Opsi\s*D|D)[\.\):]\s*/i, "").trim();
+          } else if (/^(?:Opsi\s*E|E)[\.\):]\s*/i.test(cleanLine)) {
+            currentField = "opsiE"; opsiE = cleanLine.replace(/^(?:Opsi\s*E|E)[\.\):]\s*/i, "").trim();
+          } else if (/^(?:Premis|Pasangan)\s*\d*[\.\):-]?\s*/i.test(cleanLine) && cleanLine.includes("->")) {
+            const parts = cleanLine.replace(/^[^:]+:\s*/, "").split("->");
+            if (parts.length >= 2) pairs.push({ premis: parts[0].trim(), respon: parts[1].trim() });
+          } else {
+            if (currentField === "cp") cp += " " + cleanLine;
+            else if (currentField === "materi") materi += " " + cleanLine;
+            else if (currentField === "indikator") indikator += " " + cleanLine;
+            else if (currentField === "pertanyaan") pertanyaan += (pertanyaan ? "\n" : "") + cleanLine;
+            else if (currentField === "kunci") kunci += " " + cleanLine;
+          }
+        });
+
+        if (!pertanyaan && !indikator) return;
+
+        const bentuk = normalizeBentukValue(bentukRaw);
+        const level = levelRaw ? normalizeLevelValue(levelRaw) : document.getElementById('in-level').value;
+        let finalOpsiA = opsiA;
+        let finalKunci = kunci || (bentuk === "Benar-Salah" ? "BENAR" : bentuk === "PG" ? "A" : "A, B");
+
+        if (bentuk === "Menjodohkan" && pairs.length >= 2) {
+          finalOpsiA = JSON.stringify(pairs.slice(0, 4));
+          const letters = ["A", "B", "C", "D"];
+          if (!kunci || kunci === "-") {
+            finalKunci = pairs.slice(0, 4).map((_, idx) => `${idx + 1}-${letters[idx]}`).join(", ");
+          }
+        }
+
+        const item = {
+          id: `${p.kode_paket}-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+          kode_paket: p.kode_paket,
+          cp: cp || "Peserta didik mampu memahami dan menerapkan konsep materi pokok.",
+          materi: materi || document.getElementById('in-materi').value.trim() || p.mapel,
+          indikator: indikator || "Disajikan kasus terkait, peserta didik dapat menentukan jawaban yang tepat.",
+          level,
+          bentuk,
+          pertanyaan: pertanyaan || indikator,
+          opsiA: finalOpsiA,
+          opsiB, opsiC, opsiD, opsiE,
+          kunci: finalKunci
+        };
+
+        bankSoal.push(item);
+        pushToSheets({ action: "addSoal", payload: item });
+        importedCount++;
+      });
+
+      if (importedCount === 0) {
+        statusEl.textContent = "Tidak ada butir soal yang terbaca.";
+        return;
+      }
+
+      localStorage.setItem('bs_v2_soal', JSON.stringify(bankSoal));
+      renderAll();
+      statusEl.textContent = `Berhasil memasukkan ${importedCount} butir soal ke paket ${p.kode_paket}.`;
+    }
+
     function triggerAutoGenerate() {
       const materi = document.getElementById('in-materi').value.trim();
       const bentuk = document.getElementById('in-bentuk').value;
@@ -613,11 +817,8 @@
       }
       if (isGeneratingAi) return;
 
-      if (isVariasi) {
-        variasiCounter++;
-      } else {
-        variasiCounter = 1;
-      }
+      if (isVariasi) variasiCounter++;
+      else variasiCounter = 1;
       lastRequestSignature = `${materi.toLowerCase()}|${bentuk}|${level}`;
 
       const spinner = document.getElementById('ai-spinner');
@@ -691,9 +892,9 @@
           document.getElementById('in-kunci-esai').value = d.kunci || "";
         }
 
-        statusBar.firstElementChild.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Selesai disusun Gemini AI</span> — Materi: <strong>${materi}</strong> (${level}, Variasi #${variasiCounter}). Silakan cek lalu klik Simpan.`;
+        statusBar.firstElementChild.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Selesai disusun</span> — Materi: <strong>${materi}</strong> (${level}, Variasi #${variasiCounter}).`;
       } catch (err) {
-        statusBar.firstElementChild.innerHTML = `<span class="text-rose-600 font-semibold">Gagal memanggil Gemini AI:</span> ${err.message}`;
+        statusBar.firstElementChild.innerHTML = `<span class="text-rose-600 font-semibold">Gagal memanggil Gemini AI:</span> ${err.message} — <em>Gunakan tombol "Tempel dari Chat Gemini (Tanpa API)" sebagai cadangan.</em>`;
       } finally {
         isGeneratingAi = false;
         spinner.classList.add('hidden');
@@ -838,7 +1039,7 @@
       const txt = document.getElementById('status-text');
       if (gasUrl) {
         dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0";
-        txt.textContent = "Terhubung ke Google Sheets & Gemini GAS";
+        txt.textContent = "Terhubung ke Google Sheets";
       } else {
         dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0";
         txt.textContent = "Mode Lokal (Penyimpanan Browser)";
