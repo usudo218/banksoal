@@ -195,7 +195,7 @@
         <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4">
             <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
-              Tambah Butir Soal Otomatis — <span id="label-form-paket" class="text-emerald-700 font-mono">INF-XI-AGUS</span>
+              Tambah Butir Soal — <span id="label-form-paket" class="text-emerald-700 font-mono">INF-XI-AGUS</span>
             </h2>
             <button type="button" onclick="generateAutoDraft(true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
               ⚡ Buat Variasi Baru
@@ -203,7 +203,7 @@
           </div>
 
           <p class="text-[11px] text-slate-500 mb-3">
-            Cukup masukkan <strong>Materi Pokok</strong> dan pilih <strong>Tipe Soal</strong>. CP/TP, Indikator Soal, Soal, Opsi Jawaban, Kunci, dan Level Kognitif otomatis terisi (dan tetap dapat diedit sebelum disimpan).
+            Masukkan <strong>Materi Pokok</strong>, pilih <strong>Tipe Soal</strong> dan <strong>Level Kognitif</strong>. CP/TP, Indikator Soal, Soal, Opsi Jawaban, dan Kunci otomatis terisi (dan tetap bisa diedit sebelum disimpan).
           </p>
 
           <form id="form-soal" onsubmit="addSoal(event)" class="space-y-4">
@@ -230,27 +230,29 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif (Otomatis)</label>
-                <div id="in-level-auto" class="w-full text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-3 py-1.5">
-                  L3 (C4-C6 / HOTS)
-                </div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif</label>
+                <select id="in-level" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
+                  <option value="L1 (C1-C2 / LOTS)">L1 (C1-C2 / LOTS)</option>
+                  <option value="L2 (C3 / MOTS)">L2 (C3 / MOTS)</option>
+                  <option value="L3 (C4-C6 / HOTS)" selected>L3 (C4-C6 / HOTS)</option>
+                </select>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">CP/TP (Otomatis)</label>
-                <textarea id="in-cp" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Peserta didik mampu..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
+                <textarea id="in-cp" rows="2" required placeholder="Peserta didik mampu..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Indikator Soal (Otomatis)</label>
-                <textarea id="in-indikator" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Disajikan kasus..., peserta didik dapat..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
+                <textarea id="in-indikator" rows="2" required placeholder="Disajikan kasus..., peserta didik dapat..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
               </div>
             </div>
 
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Soal / Pertanyaan / Stimulus (Otomatis)</label>
-              <textarea id="in-pertanyaan" rows="3" required oninput="refreshAutoLevelPreview()" placeholder="Tuliskan soal, kasus/stimulus, atau pertanyaan..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
+              <textarea id="in-pertanyaan" rows="3" required placeholder="Tuliskan soal, kasus/stimulus, atau pertanyaan..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
             </div>
 
             <!-- FIELD 1: BENAR - SALAH -->
@@ -354,7 +356,7 @@
               <tr>
                 <th class="px-4 py-2.5 w-12">No</th>
                 <th class="px-4 py-2.5">Materi & Indikator</th>
-                <th class="px-4 py-2.5 w-36">Level (Otomatis)</th>
+                <th class="px-4 py-2.5 w-36">Level Kognitif</th>
                 <th class="px-4 py-2.5 w-40">Bentuk Soal</th>
                 <th class="px-4 py-2.5 w-36">Kunci</th>
                 <th class="px-4 py-2.5 w-20 text-center">Aksi</th>
@@ -881,70 +883,10 @@
         document.getElementById('in-pertanyaan').value = d.pertanyaan;
         document.getElementById('in-kunci-esai').value = d.kunci;
       }
-
-      refreshAutoLevelPreview();
     }
 
     function onMateriOrBentukChange() {
       generateAutoDraft(false);
-    }
-
-    function detectLevelOtomatis({ indikator = "", pertanyaan = "", cp = "", bentuk = "" }) {
-      const targetText = `${indikator} ${pertanyaan}`.toLowerCase();
-      const cpText = (cp || "").toLowerCase();
-
-      const l3Keywords = [
-        "menganalisis", "analisis", "mengevaluasi", "evaluasi", "membandingkan",
-        "menyimpulkan", "kesimpulan", "merancang", "mendesain", "memecahkan",
-        "menilai", "membuktikan", "mengkritisi", "mengaitkan", "menguraikan",
-        "menyeleksi", "menentukan pilihan optimal", "kombinasi terbaik", "dampak",
-        "menelaah", "menggabungkan", "menyusun strategi"
-      ];
-
-      const l1Keywords = [
-        "menyebutkan", "menuliskan", "mengidentifikasi", "mengingat", "mengetahui",
-        "menjelaskan pengertian", "mendefinisikan", "mengenali", "mencatat",
-        "menamai", "mengulang", "menentukan kebenarannya", "istilah utama", "sebutkan"
-      ];
-
-      let scoreL3 = 0;
-      let scoreL1 = 0;
-
-      l3Keywords.forEach((kw) => {
-        if (targetText.includes(kw)) scoreL3 += 2;
-      });
-
-      l1Keywords.forEach((kw) => {
-        if (targetText.includes(kw)) scoreL1 += 2;
-      });
-
-      if (bentuk === "PG Kompleks") scoreL3 += 1;
-      if (targetText.includes("kasus") || targetText.includes("studi kasus") || targetText.includes("skenario")) {
-        scoreL3 += 1;
-      }
-      if ((pertanyaan || "").length > 220) scoreL3 += 1;
-
-      if (scoreL3 >= 2 && scoreL3 > scoreL1) {
-        return "L3 (C4-C6 / HOTS)";
-      }
-      if (scoreL1 >= 2 && scoreL1 > scoreL3 && bentuk !== "PG Kompleks") {
-        return "L1 (C1-C2 / LOTS)";
-      }
-      if (cpText.includes("mengevaluasi") || cpText.includes("merancang") || cpText.includes("menganalisis")) {
-        return scoreL1 > 0 ? "L2 (C3 / MOTS)" : "L3 (C4-C6 / HOTS)";
-      }
-      return "L2 (C3 / MOTS)";
-    }
-
-    function refreshAutoLevelPreview() {
-      const level = detectLevelOtomatis({
-        indikator: document.getElementById('in-indikator').value,
-        pertanyaan: document.getElementById('in-pertanyaan').value,
-        cp: document.getElementById('in-cp').value,
-        bentuk: document.getElementById('in-bentuk').value
-      });
-      const el = document.getElementById('in-level-auto');
-      if (el) el.textContent = level;
     }
 
     function getActivePaket() {
@@ -1155,6 +1097,7 @@
       e.preventDefault();
       const p = getActivePaket();
       const bentuk = document.getElementById('in-bentuk').value;
+      const level = document.getElementById('in-level').value;
       const cpVal = document.getElementById('in-cp').value.trim();
       const materiVal = document.getElementById('in-materi').value.trim();
       const indikatorVal = document.getElementById('in-indikator').value.trim();
@@ -1210,20 +1153,13 @@
         }
       }
 
-      const levelOtomatis = detectLevelOtomatis({
-        indikator: indikatorVal,
-        pertanyaan: pertanyaanVal,
-        cp: cpVal,
-        bentuk
-      });
-
       const item = {
         id: uniqueId,
         kode_paket: p.kode_paket,
         cp: cpVal,
         materi: materiVal,
         indikator: indikatorVal,
-        level: levelOtomatis,
+        level,
         bentuk,
         pertanyaan: pertanyaanVal,
         opsiA, opsiB, opsiC, opsiD, opsiE, kunci
