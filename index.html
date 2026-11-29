@@ -195,66 +195,33 @@
         <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4">
             <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
-              Tambah Butir Soal — <span id="label-form-paket" class="text-emerald-700 font-mono">INF-XI-AGUS</span>
+              Tambah Butir Soal Otomatis — <span id="label-form-paket" class="text-emerald-700 font-mono">INF-XI-AGUS</span>
             </h2>
-            <button type="button" onclick="toggleGeminiImportBox()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-              ✨ Impor Teks dari Chat Gemini (Tanpa API)
+            <button type="button" onclick="generateAutoDraft(true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+              ⚡ Buat Variasi Baru
             </button>
           </div>
 
-          <!-- KOTAK IMPOR TEKS DARI CHAT GEMINI -->
-          <div id="box-gemini-import" class="hidden mb-5 bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-xs font-bold text-indigo-950 uppercase tracking-wide">Tempel Hasil Chat Gemini (Level Otomatis)</h3>
-                <p class="text-[11px] text-indigo-800">Cukup sertakan Materi, CP/TP, Indikator, Soal, dan Jawaban. Level kognitif akan dihitung otomatis.</p>
-              </div>
-              <button type="button" onclick="copyGeminiPromptTemplate()" class="text-[11px] bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-semibold px-2.5 py-1 rounded-md transition">
-                📋 Salin Template Prompt
-              </button>
-            </div>
-
-            <textarea id="gemini-raw-input" rows="7" placeholder="Tempel teks hasil chat Gemini di sini... Contoh:
-Materi Pokok: Strategi Algoritmik
-CP/TP: Peserta didik mampu menerapkan strategi algoritmik...
-Indikator Soal: Disajikan kasus..., peserta didik dapat menentukan pilihan optimal...
-Bentuk Soal: PG
-Soal: Panitia kegiatan memiliki tiga sesi rapat...
-A. ...
-B. ...
-C. ...
-D. ...
-E. ...
-Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="gemini-import-status" class="text-xs text-indigo-900 font-medium"></span>
-              <div class="flex gap-2">
-                <button type="button" onclick="document.getElementById('gemini-raw-input').value = ''; document.getElementById('gemini-import-status').textContent = '';" class="text-xs text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border bg-white">
-                  Bersihkan
-                </button>
-                <button type="button" onclick="importFromGeminiText()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow transition">
-                  Proses & Masukkan ke Paket
-                </button>
-              </div>
-            </div>
-          </div>
+          <p class="text-[11px] text-slate-500 mb-3">
+            Cukup masukkan <strong>Materi Pokok</strong> dan pilih <strong>Tipe Soal</strong>. CP/TP, Indikator Soal, Soal, Opsi Jawaban, Kunci, dan Level Kognitif otomatis terisi (dan tetap dapat diedit sebelum disimpan).
+          </p>
 
           <form id="form-soal" onsubmit="addSoal(event)" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Materi Pokok</label>
-                <input type="text" id="in-materi" required oninput="refreshAutoLevelPreview()" placeholder="Contoh: Strategi Algoritmik" class="w-full text-sm border rounded-lg px-3 py-1.5">
+                <input type="text" id="in-materi" list="list-materi-saran" required oninput="onMateriOrBentukChange()" placeholder="Ketik atau pilih materi..." class="w-full text-sm border rounded-lg px-3 py-1.5">
+                <datalist id="list-materi-saran">
+                  <option value="Strategi Algoritmik"></option>
+                  <option value="Struktur Data"></option>
+                  <option value="Analisis Data"></option>
+                  <option value="Rekursi & Pemrograman"></option>
+                  <option value="Jaringan Komputer & Internet"></option>
+                </datalist>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif (Otomatis)</label>
-                <div id="in-level-auto" class="w-full text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-3 py-1.5">
-                  L2 (C3 / MOTS)
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Bentuk Soal</label>
-                <select id="in-bentuk" onchange="toggleOpsiField(); refreshAutoLevelPreview();" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tipe / Bentuk Soal</label>
+                <select id="in-bentuk" onchange="toggleOpsiField(); onMateriOrBentukChange();" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
                   <option value="Benar-Salah">1. Benar - Salah</option>
                   <option value="PG" selected>2. Pilihan Ganda (5 Opsi)</option>
                   <option value="PG Kompleks">3. Pilihan Ganda Kompleks (5 Opsi, 2 Benar)</option>
@@ -262,27 +229,33 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
                   <option value="Esai Singkat">5. Esai (Jawaban Singkat)</option>
                 </select>
               </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif (Otomatis)</label>
+                <div id="in-level-auto" class="w-full text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-3 py-1.5">
+                  L3 (C4-C6 / HOTS)
+                </div>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">CP/TP</label>
-                <textarea id="in-cp" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Peserta didik mampu..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
+                <label class="block text-xs font-medium text-slate-600 mb-1">CP/TP (Otomatis)</label>
+                <textarea id="in-cp" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Peserta didik mampu..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Indikator Soal</label>
-                <textarea id="in-indikator" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Disajikan kasus..., peserta didik dapat..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Indikator Soal (Otomatis)</label>
+                <textarea id="in-indikator" rows="2" required oninput="refreshAutoLevelPreview()" placeholder="Disajikan kasus..., peserta didik dapat..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Soal / Pertanyaan / Stimulus</label>
-              <textarea id="in-pertanyaan" rows="3" required oninput="refreshAutoLevelPreview()" placeholder="Tuliskan soal, kasus/stimulus, atau pertanyaan..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Soal / Pertanyaan / Stimulus (Otomatis)</label>
+              <textarea id="in-pertanyaan" rows="3" required oninput="refreshAutoLevelPreview()" placeholder="Tuliskan soal, kasus/stimulus, atau pertanyaan..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-slate-50/60"></textarea>
             </div>
 
             <!-- FIELD 1: BENAR - SALAH -->
             <div id="box-benar-salah" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center gap-4">
-              <label class="text-xs font-bold text-slate-700">Jawaban Benar - Salah:</label>
+              <label class="text-xs font-bold text-slate-700">Kunci Jawaban Benar - Salah (Otomatis):</label>
               <select id="in-kunci-bs" class="text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold">
                 <option value="BENAR">BENAR</option>
                 <option value="SALAH">SALAH</option>
@@ -291,6 +264,7 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
 
             <!-- FIELD 2 & 3: PILIHAN GANDA & PG KOMPLEKS (5 OPSI) -->
             <div id="box-opsi-pg" class="space-y-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <div class="text-xs font-bold text-slate-700">Opsi Jawaban (Otomatis):</div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <input type="text" id="in-opsi-a" placeholder="Opsi A" class="text-sm border rounded px-2.5 py-1 bg-white">
                 <input type="text" id="in-opsi-b" placeholder="Opsi B" class="text-sm border rounded px-2.5 py-1 bg-white">
@@ -300,7 +274,7 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
               </div>
 
               <div id="sub-kunci-pg" class="flex items-center gap-2 pt-1 border-t border-slate-200">
-                <label class="text-xs font-bold text-slate-700">Jawaban PG (1 Jawaban):</label>
+                <label class="text-xs font-bold text-slate-700">Kunci Jawaban PG (Otomatis):</label>
                 <select id="in-kunci-pg" class="text-sm border rounded px-3 py-1 bg-white font-semibold">
                   <option value="A">A</option>
                   <option value="B">B</option>
@@ -311,7 +285,7 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
               </div>
 
               <div id="sub-kunci-pgk" class="hidden pt-1 border-t border-slate-200">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Tepat 2 Jawaban Benar (PG Kompleks):</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kunci Jawaban Benar PG Kompleks (Otomatis 2 Jawaban):</label>
                 <div class="flex flex-wrap gap-4 text-sm">
                   <label class="flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded border">
                     <input type="checkbox" name="pgk-kunci" value="A" onchange="limitPgkCheckboxes(this)"> Opsi A
@@ -334,7 +308,7 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
 
             <!-- FIELD 4: MENJODOHKAN -->
             <div id="box-menjodohkan" class="hidden space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div class="text-xs font-bold text-slate-700 mb-1">Pasangan Premis (Kiri) dan Jawaban / Respon (Kanan):</div>
+              <div class="text-xs font-bold text-slate-700 mb-1">Pasangan Premis (Kiri) dan Jawaban / Respon (Kanan) (Otomatis):</div>
               <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-500 px-1">
                 <span>Premis / Pernyataan (1, 2, 3, 4)</span>
                 <span>Pasangan Jawaban Benar (A, B, C, D)</span>
@@ -353,8 +327,8 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
 
             <!-- FIELD 5: ESAI (JAWABAN SINGKAT) -->
             <div id="box-esai-singkat" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Jawaban Singkat</label>
-              <input type="text" id="in-kunci-esai" placeholder="Contoh: LIFO / Stack" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban Singkat (Otomatis)</label>
+              <input type="text" id="in-kunci-esai" placeholder="Jawaban singkat otomatis..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white">
             </div>
 
             <div class="flex justify-end pt-2">
@@ -382,7 +356,7 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
                 <th class="px-4 py-2.5">Materi & Indikator</th>
                 <th class="px-4 py-2.5 w-36">Level (Otomatis)</th>
                 <th class="px-4 py-2.5 w-40">Bentuk Soal</th>
-                <th class="px-4 py-2.5 w-36">Jawaban</th>
+                <th class="px-4 py-2.5 w-36">Kunci</th>
                 <th class="px-4 py-2.5 w-20 text-center">Aksi</th>
               </tr>
             </thead>
@@ -489,19 +463,6 @@ Jawaban: C" class="w-full text-xs font-mono bg-white border border-indigo-300 ro
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzRn-_Us0dNSSrEmysGGsMdaobYfZZMX1ws90yMfkVN9m2cLN8muBWilmgahG6jlwzK/exec";
 
-    const GEMINI_PROMPT_TEMPLATE = `Buatkan 3 butir soal asesmen. Untuk setiap butir soal, cukup tulis bagian berikut:
-Materi Pokok: Strategi Algoritmik
-CP/TP: Peserta didik mampu menerapkan strategi algoritmik dalam menyelesaikan persoalan komputasi.
-Indikator Soal: Disajikan kasus penjadwalan kegiatan, peserta didik dapat menentukan pilihan optimal menggunakan prinsip Greedy.
-Bentuk Soal: PG
-Soal: Panitia kegiatan memiliki tiga sesi rapat dengan rentang waktu berbeda. Pilihan strategi yang paling tepat untuk memaksimalkan jumlah rapat adalah...
-A. Memilih sesi terpanjang
-B. Memilih sesi yang mulai paling akhir
-C. Memilih sesi yang selesai paling awal
-D. Memilih sesi secara acak
-E. Menggabungkan semua sesi
-Jawaban: C`;
-
     const defaultPaketList = [
       {
         kode_paket: "INF-XI-AGUS",
@@ -591,6 +552,191 @@ Jawaban: C`;
       }
     ];
 
+    const MATERI_TEMPLATES = {
+      "strategi algoritmik": {
+        cp: "Peserta didik mampu menerapkan strategi algoritmik standar dalam menyelesaikan persoalan komputasi.",
+        variants: [
+          {
+            pg: {
+              indikator: "Disajikan kasus penjadwalan kegiatan, peserta didik dapat menentukan pilihan optimal menggunakan prinsip Greedy.",
+              pertanyaan: "Sebuah ruang pertemuan sekolah dapat dipakai untuk kegiatan: P (08.00–10.00), Q (09.00–12.00), R (10.00–11.30), dan S (11.30–13.00). Dengan strategi Greedy memilih kegiatan yang selesai paling awal, kombinasi kegiatan terbanyak yang dapat berlangsung adalah...",
+              opsi: ["P dan Q", "Q dan S", "P, R, dan S", "P dan S", "R dan S"],
+              kunci: "C"
+            },
+            pgk: {
+              indikator: "Disajikan pernyataan mengenai strategi algoritmik, peserta didik dapat memilih 2 pernyataan yang tepat.",
+              pertanyaan: "Pilihlah 2 (dua) pernyataan yang tepat mengenai pendekatan strategi algoritmik:",
+              opsi: [
+                "Algoritma Greedy mengambil keputusan lokal terbaik pada setiap langkah",
+                "Dynamic Programming selalu memecah masalah tanpa menyimpan hasil submasalah",
+                "Divide and Conquer membagi masalah menjadi submasalah yang lebih kecil lalu menggabungkannya",
+                "Strategi Brute Force selalu lebih cepat daripada algoritma optimal untuk data besar",
+                "Greedy selalu menghasilkan solusi optimum global pada semua kasus"
+              ],
+              kunci: ["A", "C"]
+            },
+            bs: {
+              indikator: "Disajikan pernyataan mengenai karakteristik strategi algoritmik, peserta didik dapat menentukan kebenarannya.",
+              pertanyaan: "Pendekatan Greedy selalu menjamin solusi optimum global pada setiap jenis permasalahan tanpa syarat khusus.",
+              kunci: "SALAH"
+            },
+            jodoh: {
+              indikator: "Disajikan konsep strategi algoritmik dan pasangannya, peserta didik dapat menjodohkan dengan tepat.",
+              pertanyaan: "Jodohkan konsep strategi algoritmik di lajur kiri dengan karakteristiknya di lajur kanan!",
+              pairs: [
+                { premis: "Greedy", respon: "Memilih pilihan terbaik sementara pada tiap langkah" },
+                { premis: "Divide and Conquer", respon: "Membagi masalah, menyelesaikan submasalah, lalu menggabungkan" },
+                { premis: "Dynamic Programming", respon: "Menyimpan solusi submasalah tumpang tindih (memoization/tabulasi)" },
+                { premis: "Brute Force", respon: "Menguji seluruh kemungkinan solusi secara langsung" }
+              ]
+            },
+            esai: {
+              indikator: "Disajikan deskripsi pendekatan algoritmik, peserta didik dapat menuliskan istilah yang sesuai.",
+              pertanyaan: "Strategi pemecahan masalah dengan cara mengambil keputusan terbaik pada setiap langkah lokal disebut...",
+              kunci: "Greedy"
+            }
+          },
+          {
+            pg: {
+              indikator: "Disajikan kasus efisiensi proses komputasi, peserta didik dapat menentukan strategi yang paling tepat.",
+              pertanyaan: "Dalam menyusun rute pengantaran logistik agar waktu tempuh singkat pada titik-titik berurutan, langkah awal yang mencerminkan strategi Greedy adalah...",
+              opsi: [
+                "Memilih titik tujuan terdekat yang belum dikunjungi dari posisi saat ini",
+                "Mengacak urutan seluruh titik pengiriman setiap menit",
+                "Menghapus titik tujuan yang jaraknya lebih dari 5 km",
+                "Mengunjungi titik terjauh terlebih dahulu",
+                "Menunda pengiriman hingga seluruh rute dihitung ulang manual"
+              ],
+              kunci: "A"
+            },
+            pgk: {
+              indikator: "Disajikan pernyataan terkait efisiensi algoritma, peserta didik dapat memilih 2 pernyataan yang benar.",
+              pertanyaan: "Pilihlah 2 (dua) pernyataan yang benar terkait analisis strategi algoritmik:",
+              opsi: [
+                "Memoization digunakan untuk menghindari perhitungan berulang pada submasalah yang sama",
+                "Kompleksitas waktu tidak dipengaruhi oleh jumlah input data",
+                "Pemilihan strategi yang tepat membantu menghemat waktu eksekusi dan memori",
+                "Setiap masalah optimasi hanya dapat diselesaikan dengan Brute Force",
+                "Greedy tidak pernah mempertimbangkan kriteria pemilihan"
+              ],
+              kunci: ["A", "C"]
+            },
+            bs: {
+              indikator: "Disajikan pernyataan tentang Divide and Conquer, peserta didik dapat menentukan kebenarannya.",
+              pertanyaan: "Strategi Divide and Conquer bekerja dengan memecah persoalan besar menjadi bagian-bagian yang lebih kecil untuk diselesaikan.",
+              kunci: "BENAR"
+            },
+            jodoh: {
+              indikator: "Disajikan istilah strategi algoritmik, peserta didik dapat menjodohkan dengan fungsinya.",
+              pertanyaan: "Jodohkan istilah strategi algoritmik di kolom kiri dengan fungsinya di kolom kanan!",
+              pairs: [
+                { premis: "Memoization", respon: "Menyimpan hasil fungsi rekursif agar tidak dihitung ulang" },
+                { premis: "Submasalah", respon: "Bagian kecil dari persoalan utama" },
+                { premis: "Optimum Lokal", respon: "Keputusan terbaik pada satu tahap proses" },
+                { premis: "Tabulasi", respon: "Pendekatan bottom-up menggunakan tabel" }
+              ]
+            },
+            esai: {
+              indikator: "Disajikan pengertian teknik penyimpanan hasil submasalah, peserta didik dapat menuliskan istilahnya.",
+              pertanyaan: "Teknik menyimpan hasil perhitungan submasalah agar tidak dihitung berulang pada Dynamic Programming disebut...",
+              kunci: "Memoization"
+            }
+          }
+        ]
+      },
+      "struktur data": {
+        cp: "Peserta didik mampu mengevaluasi dan menerapkan struktur data linear serta operasinya.",
+        variants: [
+          {
+            pg: {
+              indikator: "Disajikan skenario penggunaan struktur data, peserta didik dapat menentukan struktur data yang paling sesuai.",
+              pertanyaan: "Sebuah sistem antrean pendaftaran peserta lomba melayani peserta sesuai urutan kedatangan paling awal. Struktur data yang paling tepat untuk kasus ini adalah...",
+              opsi: ["Stack", "Queue", "Tree", "Graph", "Array 2D statis"],
+              kunci: "B"
+            },
+            pgk: {
+              indikator: "Disajikan pernyataan tentang Stack dan Queue, peserta didik dapat memilih 2 pernyataan yang tepat.",
+              pertanyaan: "Pilihlah 2 (dua) pernyataan yang tepat mengenai struktur data Stack dan Queue:",
+              opsi: [
+                "Stack menerapkan prinsip LIFO (Last In First Out)",
+                "Queue menghapus elemen terdepan menggunakan prinsip LIFO",
+                "Riwayat navigasi tombol Back pada peramban web selaras dengan prinsip Stack",
+                "Antrean kasir minimarket menggunakan prinsip LIFO",
+                "Pop pada Stack menambahkan elemen baru ke bagian paling bawah"
+              ],
+              kunci: ["A", "C"]
+            },
+            bs: {
+              indikator: "Disajikan pernyataan tentang prinsip Queue, peserta didik dapat menentukan kebenarannya.",
+              pertanyaan: "Struktur data Queue bekerja dengan prinsip FIFO (First In First Out), di mana data yang masuk pertama akan keluar pertama.",
+              kunci: "BENAR"
+            },
+            jodoh: {
+              indikator: "Disajikan operasi/struktur data, peserta didik dapat menjodohkan dengan prinsip atau kegunaannya.",
+              pertanyaan: "Jodohkan istilah struktur data di lajur kiri dengan prinsip/kegunaannya di lajur kanan!",
+              pairs: [
+                { premis: "Stack", respon: "Prinsip LIFO (Last In First Out)" },
+                { premis: "Queue", respon: "Prinsip FIFO (First In First Out)" },
+                { premis: "Push", respon: "Menambah elemen ke bagian atas Stack" },
+                { premis: "Enqueue", respon: "Menambah elemen ke bagian belakang Queue" }
+              ]
+            },
+            esai: {
+              indikator: "Disajikan prinsip kerja antrean, peserta didik dapat menuliskan singkatan prinsipnya.",
+              pertanyaan: "Singkatan prinsip kerja antrean di mana elemen pertama yang masuk akan diproses pertama kali adalah...",
+              kunci: "FIFO"
+            }
+          }
+        ]
+      },
+      "analisis data": {
+        cp: "Peserta didik mampu melakukan analisis dan interpretasi data untuk pengambilan keputusan berbasis data.",
+        variants: [
+          {
+            pg: {
+              indikator: "Disajikan kasus data dengan nilai pencilan, peserta didik dapat menentukan ukuran pemusatan yang paling tepat.",
+              pertanyaan: "Data waktu akses layanan harian (dalam detik) adalah 10, 11, 12, 11, 10, 12, dan satu lonjakan gangguan 180 detik. Ukuran pemusatan yang paling tepat untuk menggambarkan kondisi tipikal harian tanpa terdistorsi lonjakan ekstrem adalah...",
+              opsi: ["Mean (rata-rata)", "Median", "Jangkauan penuh", "Jumlah total", "Selisih maksimum-minimum"],
+              kunci: "B"
+            },
+            pgk: {
+              indikator: "Disajikan pernyataan mengenai analisis data, peserta didik dapat memilih 2 pernyataan yang benar.",
+              pertanyaan: "Pilihlah 2 (dua) pernyataan yang benar mengenai pengolahan dan analisis data:",
+              opsi: [
+                "Median kurang terpengaruh nilai ekstrem (outlier) dibandingkan mean",
+                "Outlier selalu harus dihapus tanpa memeriksa penyebab datanya",
+                "Modus menunjukkan nilai yang paling sering muncul pada data",
+                "Mean selalu lebih representatif daripada median pada data miring",
+                "Data mentah tidak perlu diperiksa konsistensinya sebelum dianalisis"
+              ],
+              kunci: ["A", "C"]
+            },
+            bs: {
+              indikator: "Disajikan pernyataan mengenai pengaruh outlier terhadap mean, peserta didik dapat menentukan kebenarannya.",
+              pertanyaan: "Nilai ekstrem (outlier) yang sangat besar dapat menarik nilai rata-rata hitung (mean) menjadi lebih tinggi dari mayoritas data.",
+              kunci: "BENAR"
+            },
+            jodoh: {
+              indikator: "Disajikan istilah statistik/analisis data, peserta didik dapat menjodohkan dengan maknanya.",
+              pertanyaan: "Jodohkan istilah analisis data di lajur kiri dengan pengertiannya di lajur kanan!",
+              pairs: [
+                { premis: "Mean", respon: "Rata-rata hitung seluruh nilai data" },
+                { premis: "Median", respon: "Nilai tengah setelah data diurutkan" },
+                { premis: "Modus", respon: "Nilai dengan frekuensi kemunculan terbanyak" },
+                { premis: "Outlier", respon: "Data pencilan yang jauh dari pola utama" }
+              ]
+            },
+            esai: {
+              indikator: "Disajikan pengertian nilai yang paling sering muncul, peserta didik dapat menuliskan istilahnya.",
+              pertanyaan: "Ukuran pemusatan data yang menunjukkan nilai paling sering muncul dalam suatu kumpulan data disebut...",
+              kunci: "Modus"
+            }
+          }
+        ]
+      }
+    };
+
+    let variantCursor = 0;
     let paketList = JSON.parse(localStorage.getItem('bs_v2_paket')) || defaultPaketList;
     let activeKode = localStorage.getItem('bs_v2_active') || paketList[0].kode_paket;
     let bankSoal = JSON.parse(localStorage.getItem('bs_v2_soal')) || defaultSoal;
@@ -606,14 +752,143 @@ Jawaban: C`;
       populatePaketDropdown();
       loadActivePaketToInputs();
       toggleOpsiField();
-      refreshAutoLevelPreview();
+      if (!document.getElementById('in-materi').value.trim()) {
+        document.getElementById('in-materi').value = "Strategi Algoritmik";
+      }
+      generateAutoDraft(false);
       renderAll();
       if (gasUrl) {
         await syncFromSpreadsheet({ silent: true });
       }
     };
 
-    // Deteksi Level Kognitif Otomatis (L1 / L2 / L3)
+    function getTemplateForMateri(materiRaw, variantIdx = 0) {
+      const cleanMateri = (materiRaw || "").trim() || "Materi Pokok";
+      const key = cleanMateri.toLowerCase();
+
+      for (const k of Object.keys(MATERI_TEMPLATES)) {
+        if (key.includes(k)) {
+          const list = MATERI_TEMPLATES[k].variants;
+          return {
+            cp: MATERI_TEMPLATES[k].cp,
+            pack: list[variantIdx % list.length]
+          };
+        }
+      }
+
+      const genericPacks = [
+        {
+          pg: {
+            indikator: `Disajikan kasus penerapan konsep ${cleanMateri}, peserta didik dapat menentukan solusi yang paling tepat.`,
+            pertanyaan: `Dalam sebuah kasus pembelajaran terkait ${cleanMateri}, peserta didik diminta memilih langkah yang paling tepat untuk menyelesaikan masalah secara sistematis. Manakah pilihan yang paling sesuai?`,
+            opsi: [
+              `Menganalisis syarat masalah pada ${cleanMateri} sebelum menentukan tindakan`,
+              `Mengabaikan data pendukung dan langsung menebak hasil`,
+              `Menyamaratakan semua kondisi tanpa evaluasi`,
+              `Menghapus seluruh informasi awal sebelum diproses`,
+              `Menunda langkah verifikasi hingga akhir tanpa pemeriksaan`
+            ],
+            kunci: "A"
+          },
+          pgk: {
+            indikator: `Disajikan pernyataan karakteristik ${cleanMateri}, peserta didik dapat memilih 2 pernyataan yang benar.`,
+            pertanyaan: `Pilihlah 2 (dua) pernyataan yang tepat mengenai konsep dan penerapan ${cleanMateri}:`,
+            opsi: [
+              `Penerapan ${cleanMateri} perlu disesuaikan dengan kebutuhan dan konteks masalah`,
+              `Semua prosedur dalam ${cleanMateri} selalu sama tanpa memperhatikan kondisi data`,
+              `Evaluasi hasil membantu memastikan ketepatan solusi pada ${cleanMateri}`,
+              `Dokumentasi langkah tidak diperlukan dalam ${cleanMateri}`,
+              `Hasil akhir selalu benar tanpa pengecekan ulang`
+            ],
+            kunci: ["A", "C"]
+          },
+          bs: {
+            indikator: `Disajikan pernyataan tentang prinsip dasar ${cleanMateri}, peserta didik dapat menentukan kebenarannya.`,
+            pertanyaan: `Penerapan konsep ${cleanMateri} yang tepat membantu menyelesaikan persoalan secara lebih terstruktur dan terukur.`,
+            kunci: "BENAR"
+          },
+          jodoh: {
+            indikator: `Disajikan komponen ${cleanMateri}, peserta didik dapat menjodohkan pasangan yang sesuai.`,
+            pertanyaan: `Jodohkan komponen ${cleanMateri} pada kolom kiri dengan keterangan yang tepat pada kolom kanan!`,
+            pairs: [
+              { premis: `Konsep Dasar ${cleanMateri}`, respon: "Landasan utama memahami prinsip kerja" },
+              { premis: "Analisis Kasus", respon: "Mengidentifikasi masalah dan kebutuhan solusi" },
+              { premis: "Penerapan Prosedur", respon: "Melaksanakan langkah sesuai aturan yang berlaku" },
+              { premis: "Evaluasi Hasil", respon: "Memeriksa ketepatan dan efisiensi keluaran" }
+            ]
+          },
+          esai: {
+            indikator: `Disajikan pengertian inti dari ${cleanMateri}, peserta didik dapat menuliskan istilah utamanya.`,
+            pertanyaan: `Sebutkan istilah utama yang merujuk pada inti pembahasan materi ${cleanMateri}:`,
+            kunci: cleanMateri
+          }
+        }
+      ];
+
+      return {
+        cp: `Peserta didik mampu memahami, menganalisis, dan menerapkan konsep ${cleanMateri} dalam menyelesaikan persoalan.`,
+        pack: genericPacks[0]
+      };
+    }
+
+    function generateAutoDraft(incrementVariant = false) {
+      if (incrementVariant) variantCursor++;
+      const materi = document.getElementById('in-materi').value.trim() || "Strategi Algoritmik";
+      const bentuk = document.getElementById('in-bentuk').value;
+      const { cp, pack } = getTemplateForMateri(materi, variantCursor);
+
+      document.getElementById('in-cp').value = cp;
+
+      if (bentuk === 'PG') {
+        const d = pack.pg;
+        document.getElementById('in-indikator').value = d.indikator;
+        document.getElementById('in-pertanyaan').value = d.pertanyaan;
+        document.getElementById('in-opsi-a').value = d.opsi[0] || "";
+        document.getElementById('in-opsi-b').value = d.opsi[1] || "";
+        document.getElementById('in-opsi-c').value = d.opsi[2] || "";
+        document.getElementById('in-opsi-d').value = d.opsi[3] || "";
+        document.getElementById('in-opsi-e').value = d.opsi[4] || "";
+        document.getElementById('in-kunci-pg').value = d.kunci;
+      } else if (bentuk === 'PG Kompleks') {
+        const d = pack.pgk;
+        document.getElementById('in-indikator').value = d.indikator;
+        document.getElementById('in-pertanyaan').value = d.pertanyaan;
+        document.getElementById('in-opsi-a').value = d.opsi[0] || "";
+        document.getElementById('in-opsi-b').value = d.opsi[1] || "";
+        document.getElementById('in-opsi-c').value = d.opsi[2] || "";
+        document.getElementById('in-opsi-d').value = d.opsi[3] || "";
+        document.getElementById('in-opsi-e').value = d.opsi[4] || "";
+        const boxes = document.querySelectorAll('input[name="pgk-kunci"]');
+        boxes.forEach(b => { b.checked = d.kunci.includes(b.value); });
+      } else if (bentuk === 'Benar-Salah') {
+        const d = pack.bs;
+        document.getElementById('in-indikator').value = d.indikator;
+        document.getElementById('in-pertanyaan').value = d.pertanyaan;
+        document.getElementById('in-kunci-bs').value = d.kunci;
+      } else if (bentuk === 'Menjodohkan') {
+        const d = pack.jodoh;
+        document.getElementById('in-indikator').value = d.indikator;
+        document.getElementById('in-pertanyaan').value = d.pertanyaan;
+        const letters = ['A', 'B', 'C', 'D'];
+        for (let i = 0; i < 4; i++) {
+          const item = d.pairs[i] || { premis: "", respon: "" };
+          document.getElementById('mj-p' + (i + 1)).value = item.premis ? `${i + 1}. ${item.premis}` : "";
+          document.getElementById('mj-j' + (i + 1)).value = item.respon ? `${letters[i]}. ${item.respon}` : "";
+        }
+      } else if (bentuk === 'Esai Singkat') {
+        const d = pack.esai;
+        document.getElementById('in-indikator').value = d.indikator;
+        document.getElementById('in-pertanyaan').value = d.pertanyaan;
+        document.getElementById('in-kunci-esai').value = d.kunci;
+      }
+
+      refreshAutoLevelPreview();
+    }
+
+    function onMateriOrBentukChange() {
+      generateAutoDraft(false);
+    }
+
     function detectLevelOtomatis({ indikator = "", pertanyaan = "", cp = "", bentuk = "" }) {
       const targetText = `${indikator} ${pertanyaan}`.toLowerCase();
       const cpText = (cp || "").toLowerCase();
@@ -629,7 +904,7 @@ Jawaban: C`;
       const l1Keywords = [
         "menyebutkan", "menuliskan", "mengidentifikasi", "mengingat", "mengetahui",
         "menjelaskan pengertian", "mendefinisikan", "mengenali", "mencatat",
-        "menamai", "mengulang", "menentukan kebenaran pernyataan", "istilah"
+        "menamai", "mengulang", "menentukan kebenarannya", "istilah utama", "sebutkan"
       ];
 
       let scoreL3 = 0;
@@ -670,185 +945,6 @@ Jawaban: C`;
       });
       const el = document.getElementById('in-level-auto');
       if (el) el.textContent = level;
-    }
-
-    function toggleGeminiImportBox() {
-      document.getElementById('box-gemini-import').classList.toggle('hidden');
-    }
-
-    function copyGeminiPromptTemplate() {
-      navigator.clipboard?.writeText(GEMINI_PROMPT_TEMPLATE).then(() => {
-        document.getElementById('gemini-import-status').textContent = "Template prompt disalin. Tempel di chat Gemini lalu salin hasilnya ke kotak di atas.";
-      }).catch(() => {
-        document.getElementById('gemini-raw-input').value = GEMINI_PROMPT_TEMPLATE;
-        document.getElementById('gemini-import-status').textContent = "Template prompt dimuat ke kotak teks.";
-      });
-    }
-
-    function normalizeBentukValue(raw) {
-      const val = (raw || "").toLowerCase();
-      if (val.includes("benar") || val.includes("salah")) return "Benar-Salah";
-      if (val.includes("kompleks")) return "PG Kompleks";
-      if (val.includes("jodoh")) return "Menjodohkan";
-      if (val.includes("esai") || val.includes("singkat") || val.includes("isian")) return "Esai Singkat";
-      return "PG";
-    }
-
-    function parseGeminiBlocks(rawText) {
-      const clean = rawText.replace(/\r\n/g, "\n").replace(/\*\*/g, "").trim();
-      if (!clean) return [];
-
-      const lines = clean.split("\n");
-      const blocks = [];
-      let currentLines = [];
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        const isNewQuestionStart =
-          /^(?:\d+[\.\)]\s*)?(?:Materi\s*Pokok|Materi|CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(line) ||
-          /^(?:Soal|Butir\s*Soal)\s*\d+\s*:?$/i.test(line);
-
-        if (isNewQuestionStart && currentLines.length > 0 && currentLines.some(l => /soal|pertanyaan|indikator|jawaban|kunci/i.test(l))) {
-          blocks.push(currentLines.join("\n"));
-          currentLines = [lines[i]];
-        } else {
-          currentLines.push(lines[i]);
-        }
-      }
-      if (currentLines.length > 0) {
-        blocks.push(currentLines.join("\n"));
-      }
-
-      return blocks.filter(b => b.trim().length > 0);
-    }
-
-    function importFromGeminiText() {
-      const rawText = document.getElementById('gemini-raw-input').value;
-      const statusEl = document.getElementById('gemini-import-status');
-      const blocks = parseGeminiBlocks(rawText);
-
-      if (blocks.length === 0) {
-        statusEl.textContent = "Tempelkan teks hasil chat Gemini terlebih dahulu.";
-        return;
-      }
-
-      const p = getActivePaket();
-      let importedCount = 0;
-
-      blocks.forEach((block) => {
-        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
-        let cp = "";
-        let materi = "";
-        let bentukRaw = "";
-        let indikator = "";
-        let pertanyaan = "";
-        let kunci = "";
-        let opsiA = "", opsiB = "", opsiC = "", opsiD = "", opsiE = "";
-        const pairs = [];
-
-        let currentField = "";
-
-        lines.forEach((line) => {
-          const cleanLine = line.replace(/^\d+[\.\)]\s*/, "");
-
-          if (/^(?:CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(cleanLine)) {
-            currentField = "cp";
-            cp = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Elemen\s*\/\s*Materi\s*Pokok|Materi\s*Pokok|Materi)\s*:/i.test(cleanLine)) {
-            currentField = "materi";
-            materi = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Bentuk\s*Soal|Bentuk)\s*:/i.test(cleanLine)) {
-            currentField = "bentuk";
-            bentukRaw = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Indikator\s*Soal|Indikator)\s*:/i.test(cleanLine)) {
-            currentField = "indikator";
-            indikator = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Soal|Pertanyaan\s*\/\s*Stimulus\s*Butir\s*Soal|Pertanyaan|Stimulus|Butir\s*Soal)\s*:/i.test(cleanLine)) {
-            currentField = "pertanyaan";
-            pertanyaan = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Jawaban|Kunci\s*Jawaban|Kunci)\s*:/i.test(cleanLine)) {
-            currentField = "kunci";
-            kunci = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Opsi\s*A|A)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiA";
-            opsiA = cleanLine.replace(/^(?:Opsi\s*A|A)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*B|B)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiB";
-            opsiB = cleanLine.replace(/^(?:Opsi\s*B|B)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*C|C)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiC";
-            opsiC = cleanLine.replace(/^(?:Opsi\s*C|C)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*D|D)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiD";
-            opsiD = cleanLine.replace(/^(?:Opsi\s*D|D)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*E|E)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiE";
-            opsiE = cleanLine.replace(/^(?:Opsi\s*E|E)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Premis|Pasangan)\s*\d*[\.\):-]?\s*/i.test(cleanLine) && cleanLine.includes("->")) {
-            const parts = cleanLine.replace(/^[^:]+:\s*/, "").split("->");
-            if (parts.length >= 2) {
-              pairs.push({ premis: parts[0].trim(), respon: parts[1].trim() });
-            }
-          } else {
-            if (currentField === "cp") cp += " " + cleanLine;
-            else if (currentField === "materi") materi += " " + cleanLine;
-            else if (currentField === "indikator") indikator += " " + cleanLine;
-            else if (currentField === "pertanyaan") pertanyaan += (pertanyaan ? "\n" : "") + cleanLine;
-            else if (currentField === "kunci") kunci += " " + cleanLine;
-          }
-        });
-
-        if (!pertanyaan && !indikator) return;
-
-        const bentuk = normalizeBentukValue(bentukRaw);
-        const level = detectLevelOtomatis({
-          indikator,
-          pertanyaan,
-          cp,
-          bentuk
-        });
-
-        let finalOpsiA = opsiA;
-        let finalKunci = kunci || (bentuk === "Benar-Salah" ? "BENAR" : bentuk === "PG" ? "A" : "A, B");
-
-        if (bentuk === "Menjodohkan" && pairs.length >= 2) {
-          finalOpsiA = JSON.stringify(pairs.slice(0, 4));
-          const letters = ["A", "B", "C", "D"];
-          if (!kunci || kunci === "-") {
-            finalKunci = pairs.slice(0, 4).map((_, idx) => `${idx + 1}-${letters[idx]}`).join(", ");
-          }
-        }
-
-        const item = {
-          id: `${p.kode_paket}-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
-          kode_paket: p.kode_paket,
-          cp: cp || "Peserta didik mampu memahami dan menerapkan konsep materi pokok.",
-          materi: materi || p.mapel,
-          indikator: indikator || "Disajikan kasus terkait, peserta didik dapat menentukan jawaban yang tepat.",
-          level,
-          bentuk,
-          pertanyaan: pertanyaan || indikator,
-          opsiA: finalOpsiA,
-          opsiB,
-          opsiC,
-          opsiD,
-          opsiE,
-          kunci: finalKunci
-        };
-
-        bankSoal.push(item);
-        pushToSheets({ action: "addSoal", payload: item });
-        importedCount++;
-      });
-
-      if (importedCount === 0) {
-        statusEl.textContent = "Tidak ada butir soal yang terbaca. Pastikan ada bagian Materi/CP/Indikator/Soal/Jawaban.";
-        return;
-      }
-
-      localStorage.setItem('bs_v2_soal', JSON.stringify(bankSoal));
-      renderAll();
-      statusEl.textContent = `Berhasil mengimpor ${importedCount} butir soal (level otomatis) ke paket ${p.kode_paket}.`;
     }
 
     function getActivePaket() {
@@ -1079,7 +1175,7 @@ Jawaban: C`;
       } else if (bentuk === 'PG Kompleks') {
         const checked = Array.from(document.querySelectorAll('input[name="pgk-kunci"]:checked')).map(c => c.value);
         if (checked.length !== 2) {
-          alert("Harap pilih tepat 2 jawaban benar untuk Pilihan Ganda Kompleks.");
+          alert("Harap pilih tepat 2 kunci jawaban benar untuk Pilihan Ganda Kompleks.");
           return;
         }
         opsiA = document.getElementById('in-opsi-a').value.trim();
@@ -1093,8 +1189,8 @@ Jawaban: C`;
         const letters = ['A', 'B', 'C', 'D'];
         const keyMap = [];
         for (let idx = 1; idx <= 4; idx++) {
-          const pr = document.getElementById('mj-p' + idx).value.trim();
-          const jr = document.getElementById('mj-j' + idx).value.trim();
+          const pr = document.getElementById('mj-p' + idx).value.trim().replace(/^\d+[\.\)]\s*/, '');
+          const jr = document.getElementById('mj-j' + idx).value.trim().replace(/^[A-D][\.\)]\s*/i, '');
           if (pr && jr) {
             pairs.push({ premis: pr, respon: jr });
             keyMap.push(`${pairs.length}-${letters[pairs.length - 1]}`);
@@ -1109,7 +1205,7 @@ Jawaban: C`;
       } else if (bentuk === 'Esai Singkat') {
         kunci = document.getElementById('in-kunci-esai').value.trim();
         if (!kunci) {
-          alert("Isi jawaban singkat terlebih dahulu.");
+          alert("Isi kunci jawaban singkat terlebih dahulu.");
           return;
         }
       }
@@ -1136,10 +1232,7 @@ Jawaban: C`;
       bankSoal.push(item);
       localStorage.setItem('bs_v2_soal', JSON.stringify(bankSoal));
       pushToSheets({ action: "addSoal", payload: item });
-      document.getElementById('form-soal').reset();
-      document.getElementById('in-bentuk').value = bentuk;
-      toggleOpsiField();
-      refreshAutoLevelPreview();
+      generateAutoDraft(true);
       renderAll();
     }
 
