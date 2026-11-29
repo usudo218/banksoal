@@ -193,73 +193,29 @@
 
         <!-- Form Tambah Butir Soal -->
         <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4">
             <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
               Tambah Butir Soal — <span id="label-form-paket" class="text-emerald-700 font-mono">INF-XI-AGUS</span>
             </h2>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="toggleGeminiImportBox()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-                📋 Tempel dari Chat Gemini (Tanpa API)
-              </button>
-              <button type="button" id="btn-variasi" onclick="requestGeminiDraft(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow-sm transition flex items-center gap-1.5">
-                <span>⚡</span> Buat Variasi Baru (API)
-              </button>
-            </div>
-          </div>
-
-          <!-- KOTAK CADANGAN IMPOR TEKS DARI CHAT GEMINI (TANPA API) -->
-          <div id="box-gemini-import" class="hidden mb-5 bg-amber-50/80 border border-amber-300 rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-xs font-bold text-amber-950 uppercase tracking-wide">Jalur Cadangan Tanpa API: Tempel Hasil Chat Gemini</h3>
-                <p class="text-[11px] text-amber-900">Bila kuota API gratis penuh/error, minta soal di web Gemini lalu tempel hasilnya di sini.</p>
-              </div>
-              <button type="button" onclick="copyGeminiPromptTemplate()" class="text-[11px] bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 font-semibold px-2.5 py-1 rounded-md transition">
-                Salin Prompt
-              </button>
-            </div>
-
-            <textarea id="gemini-raw-input" rows="6" placeholder="Tempel teks hasil chat Gemini di sini..." class="w-full text-xs font-mono bg-white border border-amber-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="gemini-import-status" class="text-xs text-amber-950 font-medium"></span>
-              <div class="flex gap-2">
-                <button type="button" onclick="document.getElementById('gemini-raw-input').value = ''; document.getElementById('gemini-import-status').textContent = '';" class="text-xs text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border bg-white">
-                  Bersihkan
-                </button>
-                <button type="button" onclick="importFromGeminiText()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow transition">
-                  Masukkan ke Paket
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div id="ai-status-bar" class="mb-3 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
-            <span>Masukkan <strong>Materi Pokok</strong>, <strong>Tipe Soal</strong>, dan <strong>Level Kognitif</strong>.</span>
-            <span id="ai-spinner" class="hidden font-semibold text-indigo-700 animate-pulse">⏳ Memproses...</span>
           </div>
 
           <form id="form-soal" onsubmit="addSoal(event)" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Materi Pokok</label>
-                <div class="flex gap-1.5">
-                  <input type="text" id="in-materi" required
-                    onchange="triggerAutoGenerate()"
-                    onblur="triggerAutoGenerate()"
-                    onkeydown="if(event.key==='Enter'){event.preventDefault(); requestGeminiDraft(false);}"
-                    placeholder="Ketik materi pokok lalu Enter..."
-                    class="w-full text-sm border rounded-lg px-3 py-1.5">
-                  <button type="button" onclick="requestGeminiDraft(false)"
-                    class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg shrink-0"
-                    title="Proses materi dengan Gemini API">
-                    ⚡
-                  </button>
-                </div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Elemen / Materi Pokok</label>
+                <input type="text" id="in-materi" required placeholder="Contoh: Strategi Algoritmik" class="w-full text-sm border rounded-lg px-3 py-1.5">
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Tipe / Bentuk Soal</label>
-                <select id="in-bentuk" onchange="toggleOpsiField(); requestGeminiDraft(false);" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif</label>
+                <select id="in-level" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white">
+                  <option value="L1 (C1-C2 / LOTS)">L1 (C1-C2 / LOTS)</option>
+                  <option value="L2 (C3 / MOTS)" selected>L2 (C3 / MOTS)</option>
+                  <option value="L3 (C4-C6 / HOTS)">L3 (C4-C6 / HOTS)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Bentuk Soal</label>
+                <select id="in-bentuk" onchange="toggleOpsiField()" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
                   <option value="Benar-Salah">1. Benar - Salah</option>
                   <option value="PG" selected>2. Pilihan Ganda (5 Opsi)</option>
                   <option value="PG Kompleks">3. Pilihan Ganda Kompleks (5 Opsi, 2 Benar)</option>
@@ -267,19 +223,11 @@
                   <option value="Esai Singkat">5. Esai (Jawaban Singkat)</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Level Kognitif</label>
-                <select id="in-level" onchange="requestGeminiDraft(false)" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
-                  <option value="L1 (C1-C2 / LOTS)">L1 (C1-C2 / LOTS)</option>
-                  <option value="L2 (C3 / MOTS)">L2 (C3 / MOTS)</option>
-                  <option value="L3 (C4-C6 / HOTS)" selected>L3 (C4-C6 / HOTS)</option>
-                </select>
-              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">CP/TP</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Capaian / Tujuan Pembelajaran (CP/TP)</label>
                 <textarea id="in-cp" rows="2" required placeholder="Peserta didik mampu..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
               </div>
               <div>
@@ -289,8 +237,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Soal / Pertanyaan / Stimulus</label>
-              <textarea id="in-pertanyaan" rows="3" required placeholder="Tuliskan soal, kasus/stimulus, atau pertanyaan..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Pertanyaan / Stimulus Butir Soal</label>
+              <textarea id="in-pertanyaan" rows="3" required placeholder="Tuliskan pernyataan, stimulus, atau pertanyaan soal..." class="w-full text-sm border rounded-lg px-3 py-1.5"></textarea>
             </div>
 
             <!-- FIELD 1: BENAR - SALAH -->
@@ -304,7 +252,6 @@
 
             <!-- FIELD 2 & 3: PILIHAN GANDA & PG KOMPLEKS (5 OPSI) -->
             <div id="box-opsi-pg" class="space-y-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div class="text-xs font-bold text-slate-700">Opsi Jawaban:</div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <input type="text" id="in-opsi-a" placeholder="Opsi A" class="text-sm border rounded px-2.5 py-1 bg-white">
                 <input type="text" id="in-opsi-b" placeholder="Opsi B" class="text-sm border rounded px-2.5 py-1 bg-white">
@@ -325,7 +272,7 @@
               </div>
 
               <div id="sub-kunci-pgk" class="hidden pt-1 border-t border-slate-200">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kunci Jawaban Benar PG Kompleks (2 Jawaban):</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Tepat 2 Kunci Jawaban Benar (PG Kompleks):</label>
                 <div class="flex flex-wrap gap-4 text-sm">
                   <label class="flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded border">
                     <input type="checkbox" name="pgk-kunci" value="A" onchange="limitPgkCheckboxes(this)"> Opsi A
@@ -348,7 +295,7 @@
 
             <!-- FIELD 4: MENJODOHKAN -->
             <div id="box-menjodohkan" class="hidden space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <div class="text-xs font-bold text-slate-700 mb-1">Pasangan Premis (Kiri) dan Jawaban / Respon (Kanan):</div>
+              <div class="text-xs font-bold text-slate-700 mb-1">Pasangan Premis (Kiri) dan Respon / Jawaban (Kanan):</div>
               <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-500 px-1">
                 <span>Premis / Pernyataan (1, 2, 3, 4)</span>
                 <span>Pasangan Jawaban Benar (A, B, C, D)</span>
@@ -368,7 +315,7 @@
             <!-- FIELD 5: ESAI (JAWABAN SINGKAT) -->
             <div id="box-esai-singkat" class="hidden bg-slate-50 p-3 rounded-lg border border-slate-200">
               <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban Singkat</label>
-              <input type="text" id="in-kunci-esai" placeholder="Jawaban singkat..." class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white">
+              <input type="text" id="in-kunci-esai" placeholder="Contoh: LIFO / Stack" class="w-full text-sm border rounded-lg px-3 py-1.5 bg-white">
             </div>
 
             <div class="flex justify-end pt-2">
@@ -394,7 +341,7 @@
               <tr>
                 <th class="px-4 py-2.5 w-12">No</th>
                 <th class="px-4 py-2.5">Materi & Indikator</th>
-                <th class="px-4 py-2.5 w-36">Level Kognitif</th>
+                <th class="px-4 py-2.5 w-32">Level</th>
                 <th class="px-4 py-2.5 w-40">Bentuk Soal</th>
                 <th class="px-4 py-2.5 w-36">Kunci</th>
                 <th class="px-4 py-2.5 w-20 text-center">Aksi</th>
@@ -503,20 +450,6 @@
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzRn-_Us0dNSSrEmysGGsMdaobYfZZMX1ws90yMfkVN9m2cLN8muBWilmgahG6jlwzK/exec";
 
-    const GEMINI_PROMPT_TEMPLATE = `Buatkan 2 butir soal asesmen. Untuk setiap butir soal, tulis dengan format ini:
-Materi Pokok: Strategi Algoritmik
-CP/TP: Peserta didik mampu menerapkan strategi algoritmik dalam menyelesaikan persoalan komputasi.
-Level Kognitif: L3 (C4-C6 / HOTS)
-Bentuk Soal: PG
-Indikator Soal: Disajikan kasus penjadwalan kegiatan, peserta didik dapat menentukan pilihan optimal menggunakan prinsip Greedy.
-Soal: Panitia kegiatan memiliki tiga sesi rapat dengan rentang waktu berbeda. Pilihan strategi yang paling tepat untuk memaksimalkan jumlah rapat adalah...
-A. Memilih sesi terpanjang
-B. Memilih sesi yang mulai paling akhir
-C. Memilih sesi yang selesai paling awal
-D. Memilih sesi secara acak
-E. Menggabungkan semua sesi
-Kunci Jawaban: C`;
-
     const defaultPaketList = [
       {
         kode_paket: "INF-XI-AGUS",
@@ -606,10 +539,6 @@ Kunci Jawaban: C`;
       }
     ];
 
-    let variasiCounter = 1;
-    let lastRequestSignature = "";
-    let isGeneratingAi = false;
-
     let paketList = JSON.parse(localStorage.getItem('bs_v2_paket')) || defaultPaketList;
     let activeKode = localStorage.getItem('bs_v2_active') || paketList[0].kode_paket;
     let bankSoal = JSON.parse(localStorage.getItem('bs_v2_soal')) || defaultSoal;
@@ -630,278 +559,6 @@ Kunci Jawaban: C`;
         await syncFromSpreadsheet({ silent: true });
       }
     };
-
-    function toggleGeminiImportBox() {
-      document.getElementById('box-gemini-import').classList.toggle('hidden');
-    }
-
-    function copyGeminiPromptTemplate() {
-      navigator.clipboard?.writeText(GEMINI_PROMPT_TEMPLATE).then(() => {
-        document.getElementById('gemini-import-status').textContent = "Prompt disalin. Tempel di chat Gemini lalu salin hasilnya ke kotak di atas.";
-      }).catch(() => {
-        document.getElementById('gemini-raw-input').value = GEMINI_PROMPT_TEMPLATE;
-        document.getElementById('gemini-import-status').textContent = "Prompt dimuat ke kotak teks.";
-      });
-    }
-
-    function normalizeLevelValue(raw) {
-      const val = (raw || "").toLowerCase();
-      if (val.includes("l3") || val.includes("c4") || val.includes("c5") || val.includes("c6") || val.includes("hots")) {
-        return "L3 (C4-C6 / HOTS)";
-      }
-      if (val.includes("l1") || val.includes("c1") || val.includes("c2") || val.includes("lots")) {
-        return "L1 (C1-C2 / LOTS)";
-      }
-      return "L2 (C3 / MOTS)";
-    }
-
-    function normalizeBentukValue(raw) {
-      const val = (raw || "").toLowerCase();
-      if (val.includes("benar") || val.includes("salah")) return "Benar-Salah";
-      if (val.includes("kompleks")) return "PG Kompleks";
-      if (val.includes("jodoh")) return "Menjodohkan";
-      if (val.includes("esai") || val.includes("singkat") || val.includes("isian")) return "Esai Singkat";
-      return "PG";
-    }
-
-    function parseGeminiBlocks(rawText) {
-      const clean = rawText.replace(/\r\n/g, "\n").replace(/\*\*/g, "").trim();
-      if (!clean) return [];
-      const lines = clean.split("\n");
-      const blocks = [];
-      let currentLines = [];
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        const isNewQuestionStart =
-          /^(?:\d+[\.\)]\s*)?(?:Materi\s*Pokok|Materi|CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(line) ||
-          /^(?:Soal|Butir\s*Soal)\s*\d+\s*:?$/i.test(line);
-
-        if (isNewQuestionStart && currentLines.length > 0 && currentLines.some(l => /soal|pertanyaan|indikator|jawaban|kunci/i.test(l))) {
-          blocks.push(currentLines.join("\n"));
-          currentLines = [lines[i]];
-        } else {
-          currentLines.push(lines[i]);
-        }
-      }
-      if (currentLines.length > 0) blocks.push(currentLines.join("\n"));
-      return blocks.filter(b => b.trim().length > 0);
-    }
-
-    function importFromGeminiText() {
-      const rawText = document.getElementById('gemini-raw-input').value;
-      const statusEl = document.getElementById('gemini-import-status');
-      const blocks = parseGeminiBlocks(rawText);
-      if (blocks.length === 0) {
-        statusEl.textContent = "Tempelkan teks hasil chat Gemini terlebih dahulu.";
-        return;
-      }
-
-      const p = getActivePaket();
-      let importedCount = 0;
-
-      blocks.forEach((block) => {
-        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
-        let cp = "", materi = "", levelRaw = "", bentukRaw = "", indikator = "", pertanyaan = "", kunci = "";
-        let opsiA = "", opsiB = "", opsiC = "", opsiD = "", opsiE = "";
-        const pairs = [];
-        let currentField = "";
-
-        lines.forEach((line) => {
-          const cleanLine = line.replace(/^\d+[\.\)]\s*/, "");
-          if (/^(?:CP\s*\/?\s*TP|Capaian\s*\/\s*Tujuan\s*Pembelajaran)\s*:/i.test(cleanLine)) {
-            currentField = "cp"; cp = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Elemen\s*\/\s*Materi\s*Pokok|Materi\s*Pokok|Materi)\s*:/i.test(cleanLine)) {
-            currentField = "materi"; materi = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Level\s*Kognitif|Level)\s*:/i.test(cleanLine)) {
-            currentField = "level"; levelRaw = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Bentuk\s*Soal|Bentuk)\s*:/i.test(cleanLine)) {
-            currentField = "bentuk"; bentukRaw = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Indikator\s*Soal|Indikator)\s*:/i.test(cleanLine)) {
-            currentField = "indikator"; indikator = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Soal|Pertanyaan\s*\/\s*Stimulus\s*Butir\s*Soal|Pertanyaan|Stimulus|Butir\s*Soal)\s*:/i.test(cleanLine)) {
-            currentField = "pertanyaan"; pertanyaan = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Jawaban|Kunci\s*Jawaban|Kunci)\s*:/i.test(cleanLine)) {
-            currentField = "kunci"; kunci = cleanLine.replace(/^[^:]+:\s*/, "").trim();
-          } else if (/^(?:Opsi\s*A|A)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiA"; opsiA = cleanLine.replace(/^(?:Opsi\s*A|A)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*B|B)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiB"; opsiB = cleanLine.replace(/^(?:Opsi\s*B|B)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*C|C)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiC"; opsiC = cleanLine.replace(/^(?:Opsi\s*C|C)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*D|D)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiD"; opsiD = cleanLine.replace(/^(?:Opsi\s*D|D)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Opsi\s*E|E)[\.\):]\s*/i.test(cleanLine)) {
-            currentField = "opsiE"; opsiE = cleanLine.replace(/^(?:Opsi\s*E|E)[\.\):]\s*/i, "").trim();
-          } else if (/^(?:Premis|Pasangan)\s*\d*[\.\):-]?\s*/i.test(cleanLine) && cleanLine.includes("->")) {
-            const parts = cleanLine.replace(/^[^:]+:\s*/, "").split("->");
-            if (parts.length >= 2) pairs.push({ premis: parts[0].trim(), respon: parts[1].trim() });
-          } else {
-            if (currentField === "cp") cp += " " + cleanLine;
-            else if (currentField === "materi") materi += " " + cleanLine;
-            else if (currentField === "indikator") indikator += " " + cleanLine;
-            else if (currentField === "pertanyaan") pertanyaan += (pertanyaan ? "\n" : "") + cleanLine;
-            else if (currentField === "kunci") kunci += " " + cleanLine;
-          }
-        });
-
-        if (!pertanyaan && !indikator) return;
-
-        const bentuk = normalizeBentukValue(bentukRaw);
-        const level = levelRaw ? normalizeLevelValue(levelRaw) : document.getElementById('in-level').value;
-        let finalOpsiA = opsiA;
-        let finalKunci = kunci || (bentuk === "Benar-Salah" ? "BENAR" : bentuk === "PG" ? "A" : "A, B");
-
-        if (bentuk === "Menjodohkan" && pairs.length >= 2) {
-          finalOpsiA = JSON.stringify(pairs.slice(0, 4));
-          const letters = ["A", "B", "C", "D"];
-          if (!kunci || kunci === "-") {
-            finalKunci = pairs.slice(0, 4).map((_, idx) => `${idx + 1}-${letters[idx]}`).join(", ");
-          }
-        }
-
-        const item = {
-          id: `${p.kode_paket}-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
-          kode_paket: p.kode_paket,
-          cp: cp || "Peserta didik mampu memahami dan menerapkan konsep materi pokok.",
-          materi: materi || document.getElementById('in-materi').value.trim() || p.mapel,
-          indikator: indikator || "Disajikan kasus terkait, peserta didik dapat menentukan jawaban yang tepat.",
-          level,
-          bentuk,
-          pertanyaan: pertanyaan || indikator,
-          opsiA: finalOpsiA,
-          opsiB, opsiC, opsiD, opsiE,
-          kunci: finalKunci
-        };
-
-        bankSoal.push(item);
-        pushToSheets({ action: "addSoal", payload: item });
-        importedCount++;
-      });
-
-      if (importedCount === 0) {
-        statusEl.textContent = "Tidak ada butir soal yang terbaca.";
-        return;
-      }
-
-      localStorage.setItem('bs_v2_soal', JSON.stringify(bankSoal));
-      renderAll();
-      statusEl.textContent = `Berhasil memasukkan ${importedCount} butir soal ke paket ${p.kode_paket}.`;
-    }
-
-    function triggerAutoGenerate() {
-      const materi = document.getElementById('in-materi').value.trim();
-      const bentuk = document.getElementById('in-bentuk').value;
-      const level = document.getElementById('in-level').value;
-      if (!materi) return;
-
-      const sig = `${materi.toLowerCase()}|${bentuk}|${level}`;
-      if (sig === lastRequestSignature) return;
-      requestGeminiDraft(false);
-    }
-
-    async function requestGeminiDraft(isVariasi = false) {
-      const materi = document.getElementById('in-materi').value.trim();
-      const bentuk = document.getElementById('in-bentuk').value;
-      const level = document.getElementById('in-level').value;
-      const p = getActivePaket();
-
-      if (!materi) {
-        alert("Masukkan Materi Pokok terlebih dahulu.");
-        document.getElementById('in-materi').focus();
-        return;
-      }
-      if (!gasUrl) {
-        alert("Masukkan URL Web App Google Apps Script terlebih dahulu.");
-        return;
-      }
-      if (isGeneratingAi) return;
-
-      if (isVariasi) variasiCounter++;
-      else variasiCounter = 1;
-      lastRequestSignature = `${materi.toLowerCase()}|${bentuk}|${level}`;
-
-      const spinner = document.getElementById('ai-spinner');
-      const statusBar = document.getElementById('ai-status-bar');
-      const btnVariasi = document.getElementById('btn-variasi');
-
-      isGeneratingAi = true;
-      spinner.classList.remove('hidden');
-      btnVariasi.disabled = true;
-      btnVariasi.classList.add('opacity-60');
-
-      try {
-        const res = await fetch(gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "generateSoal",
-            payload: {
-              mapel: p.mapel,
-              kelas: p.kelas,
-              materi,
-              bentuk,
-              level,
-              variasi: variasiCounter,
-              soalSebelumnya: document.getElementById('in-pertanyaan').value.trim()
-            }
-          })
-        });
-
-        const json = await res.json();
-        if (json.status !== "success" || !json.draft) {
-          throw new Error(json.message || "Respon Gemini AI tidak valid.");
-        }
-
-        const d = json.draft;
-        document.getElementById('in-cp').value = d.cp || "";
-        document.getElementById('in-indikator').value = d.indikator || "";
-        document.getElementById('in-pertanyaan').value = d.pertanyaan || "";
-
-        if (bentuk === 'Benar-Salah') {
-          const k = (d.kunci || "BENAR").toUpperCase().includes("SALAH") ? "SALAH" : "BENAR";
-          document.getElementById('in-kunci-bs').value = k;
-        } else if (bentuk === 'PG') {
-          document.getElementById('in-opsi-a').value = d.opsiA || "";
-          document.getElementById('in-opsi-b').value = d.opsiB || "";
-          document.getElementById('in-opsi-c').value = d.opsiC || "";
-          document.getElementById('in-opsi-d').value = d.opsiD || "";
-          document.getElementById('in-opsi-e').value = d.opsiE || "";
-          const huruf = (d.kunci || "A").trim().toUpperCase().charAt(0);
-          document.getElementById('in-kunci-pg').value = ['A','B','C','D','E'].includes(huruf) ? huruf : 'A';
-        } else if (bentuk === 'PG Kompleks') {
-          document.getElementById('in-opsi-a').value = d.opsiA || "";
-          document.getElementById('in-opsi-b').value = d.opsiB || "";
-          document.getElementById('in-opsi-c').value = d.opsiC || "";
-          document.getElementById('in-opsi-d').value = d.opsiD || "";
-          document.getElementById('in-opsi-e').value = d.opsiE || "";
-          const kunciList = (d.kunci || "A, C").toUpperCase().match(/[A-E]/g) || ["A", "C"];
-          const selectedTwo = kunciList.slice(0, 2);
-          document.querySelectorAll('input[name="pgk-kunci"]').forEach(cb => {
-            cb.checked = selectedTwo.includes(cb.value);
-          });
-        } else if (bentuk === 'Menjodohkan') {
-          const pairs = Array.isArray(d.pairs) ? d.pairs : [];
-          const letters = ['A', 'B', 'C', 'D'];
-          for (let i = 0; i < 4; i++) {
-            const pair = pairs[i] || { premis: "", respon: "" };
-            document.getElementById('mj-p' + (i + 1)).value = pair.premis ? `${i + 1}. ${pair.premis}` : "";
-            document.getElementById('mj-j' + (i + 1)).value = pair.respon ? `${letters[i]}. ${pair.respon}` : "";
-          }
-        } else if (bentuk === 'Esai Singkat') {
-          document.getElementById('in-kunci-esai').value = d.kunci || "";
-        }
-
-        statusBar.firstElementChild.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Selesai disusun</span> — Materi: <strong>${materi}</strong> (${level}, Variasi #${variasiCounter}).`;
-      } catch (err) {
-        statusBar.firstElementChild.innerHTML = `<span class="text-rose-600 font-semibold">Gagal memanggil Gemini AI:</span> ${err.message} — <em>Gunakan tombol "Tempel dari Chat Gemini (Tanpa API)" sebagai cadangan.</em>`;
-      } finally {
-        isGeneratingAi = false;
-        spinner.classList.add('hidden');
-        btnVariasi.disabled = false;
-        btnVariasi.classList.remove('opacity-60');
-      }
-    }
 
     function getActivePaket() {
       return paketList.find(p => p.kode_paket === activeKode) || paketList[0];
@@ -1111,11 +768,6 @@ Kunci Jawaban: C`;
       e.preventDefault();
       const p = getActivePaket();
       const bentuk = document.getElementById('in-bentuk').value;
-      const level = document.getElementById('in-level').value;
-      const cpVal = document.getElementById('in-cp').value.trim();
-      const materiVal = document.getElementById('in-materi').value.trim();
-      const indikatorVal = document.getElementById('in-indikator').value.trim();
-      const pertanyaanVal = document.getElementById('in-pertanyaan').value.trim();
       const uniqueId = `${p.kode_paket}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
       let opsiA = "", opsiB = "", opsiC = "", opsiD = "", opsiE = "", kunci = "";
@@ -1146,8 +798,8 @@ Kunci Jawaban: C`;
         const letters = ['A', 'B', 'C', 'D'];
         const keyMap = [];
         for (let idx = 1; idx <= 4; idx++) {
-          const pr = document.getElementById('mj-p' + idx).value.trim().replace(/^\d+[\.\)]\s*/, '');
-          const jr = document.getElementById('mj-j' + idx).value.trim().replace(/^[A-D][\.\)]\s*/i, '');
+          const pr = document.getElementById('mj-p' + idx).value.trim();
+          const jr = document.getElementById('mj-j' + idx).value.trim();
           if (pr && jr) {
             pairs.push({ premis: pr, respon: jr });
             keyMap.push(`${pairs.length}-${letters[pairs.length - 1]}`);
@@ -1170,20 +822,22 @@ Kunci Jawaban: C`;
       const item = {
         id: uniqueId,
         kode_paket: p.kode_paket,
-        cp: cpVal,
-        materi: materiVal,
-        indikator: indikatorVal,
-        level,
-        bentuk,
-        pertanyaan: pertanyaanVal,
+        cp: document.getElementById('in-cp').value.trim(),
+        materi: document.getElementById('in-materi').value.trim(),
+        indikator: document.getElementById('in-indikator').value.trim(),
+        level: document.getElementById('in-level').value,
+        bentuk: bentuk,
+        pertanyaan: document.getElementById('in-pertanyaan').value.trim(),
         opsiA, opsiB, opsiC, opsiD, opsiE, kunci
       };
 
       bankSoal.push(item);
       localStorage.setItem('bs_v2_soal', JSON.stringify(bankSoal));
       pushToSheets({ action: "addSoal", payload: item });
+      document.getElementById('form-soal').reset();
+      document.getElementById('in-bentuk').value = bentuk;
+      toggleOpsiField();
       renderAll();
-      alert("Butir soal berhasil disimpan ke paket " + p.kode_paket + " & Spreadsheet.");
     }
 
     function deleteSoalById(id) {
@@ -1325,7 +979,7 @@ Kunci Jawaban: C`;
             <div class="font-semibold text-slate-800">${s.materi}</div>
             <div class="text-xs text-slate-500 line-clamp-1">${s.indikator}</div>
           </td>
-          <td class="px-4 py-2.5 text-xs font-medium text-indigo-800">${s.level}</td>
+          <td class="px-4 py-2.5 text-xs">${s.level}</td>
           <td class="px-4 py-2.5 text-xs font-semibold text-slate-700">${s.bentuk}</td>
           <td class="px-4 py-2.5 text-xs font-bold text-emerald-700">${s.kunci}</td>
           <td class="px-4 py-2.5 text-center">
